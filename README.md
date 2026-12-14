@@ -211,7 +211,7 @@ curl -fsS -H 'Host: pin.ethna.me' http://127.0.0.1:8790/healthz
 
 只要 ENS 的内容记录仍指向该快照的来源，Kinpin 就能在 IPNS 暂时解析失败时继续提供已固定版本。网关会在关闭设置、尚未核验或 ENS 改指其他来源时按公开记录正常解析。浏览器地址始终使用原来的网关域名。
 
-生产 Compose 覆盖文件将 `KINPAGE_HOSTING_ENS_GATEWAY_DOMAIN` 设为 `ethna.me`。公共网关统一向 Kinpin 请求已启用的站点。主机名由登记的单级 `.eth` 来源推导，保存设置时无需增加 DNS 记录或更新代理配置。独立部署可以仅使用 Kinpin 的托管和快照网址。[Ethna 网关 Nginx 配置](https://github.com/puremixlab/ethna-gateway/blob/main/ethna.me.conf)
+生产 Compose 覆盖文件将 `KINPAGE_HOSTING_ENS_GATEWAY_DOMAIN` 设为 `ethna.me`。公共网关统一向 Kinpin 请求已启用的站点。主机名由登记的单级 `.eth` 来源推导，保存设置时无需增加 DNS 记录或更新代理配置。独立部署可以仅使用 Kinpin 的托管和快照网址。[Ethna 网关 Nginx 配置](https://github.com/eachroot/ethna-gateway/blob/main/ethna.me.conf)
 
 ## 在文章页开放评论
 
