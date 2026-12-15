@@ -1,0 +1,130 @@
+// Static product pages share the service's public template and demo behavior.
+// All language-specific additions stay outside the running console.
+package main
+
+import (
+	_ "embed"
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+)
+
+//go:embed en.json
+var translations []byte
+
+//go:embed public.css
+var publicStyles []byte
+
+func englishReplacer() (*strings.Replacer, error) {
+	var entries map[string]string
+	if err := json.Unmarshal(translations, &entries); err != nil {
+		return nil, err
+	}
+	// Longer phrases take precedence over the names within them.
+	keys := make([]string, 0, len(entries))
+	for k := range entries {
+		if k == "" || entries[k] == "" {
+			return nil, fmt.Errorf("empty translation for %q", k)
+		}
+		keys = append(keys, k)
+	}
+	sort.Slice(keys, func(i, j int) bool {
+		if len(keys[i]) == len(keys[j]) {
+			return keys[i] < keys[j]
+		}
+		return len(keys[i]) > len(keys[j])
+	})
+	pairs := make([]string, 0, len(keys)*2)
+	for _, k := range keys {
+		pairs = append(pairs, k, entries[k])
+	}
+	return strings.NewReplacer(pairs...), nil
+}
+
+const site = "https://kinpin.eachroot.org/"
+const hreflang = `<link rel="alternate" hreflang="en" href="` + site + `" />
+    <link rel="alternate" hreflang="zh-CN" href="` + site + `zh/" />
+    <link rel="alternate" hreflang="x-default" href="` + site + `" />`
+
+var untranslated = regexp.MustCompile("[\\p{Han}，。！？、]")
+
+func writePages(src fs.FS, out, html string) error {
+	en, err := englishReplacer()
+	if err != nil {
+		return err
+	}
+	css, err := fs.ReadFile(src, "home.css")
+	if err != nil {
+		return err
+	}
+	style := strings.ReplaceAll(string(css), "'/assets/", "'./assets/") + "\n" + string(publicStyles)
+	if err := os.WriteFile(filepath.Join(out, "home.css"), []byte(style), 0644); err != nil {
+		return err
+	}
+	script, err := fs.ReadFile(src, "home.js")
+	if err != nil {
+		return err
+	}
+
+	for _, language := range []string{"en", "zh-CN"} {
+		dir, assets, suffix := out, "./", ""
+		page, js := html, string(script)
+		lang := `<a class="site-language" href="./zh/" hreflang="zh-CN" lang="zh-CN">中文</a>`
+		if language == "zh-CN" {
+			dir, assets, suffix = filepath.Join(out, "zh"), "../", "zh/"
+			lang = `<a class="site-language" href="../" hreflang="en" lang="en">English</a>`
+			if err := os.MkdirAll(dir, 0755); err != nil {
+				return err
+			}
+			page = strings.ReplaceAll(page, "./assets/", "../assets/")
+			page = strings.ReplaceAll(page, "登录后可自助登记站点。", "使用 Google、GitHub 或钱包登录后可登记站点。")
+			page = strings.ReplaceAll(page, "钱包签名完成登录", "支持账号登录或钱包签名")
+		} else {
+			page = en.Replace(strings.Replace(page, `lang="zh-CN"`, `lang="en"`, 1))
+			js = en.Replace(strings.ReplaceAll(js, "'zh-CN'", "'en'"))
+			if match := untranslated.FindString(page + js); match != "" {
+				return fmt.Errorf("untranslated text on public English site near %q", match)
+			}
+		}
+		page = strings.Replace(page, "</title>", "</title>\n    "+hreflang+"\n    "+`<link rel="canonical" href="`+site+suffix+`" />`, 1)
+		page = strings.Replace(page, `href="./home.css"`, `href="`+assets+`home.css"`, 1)
+		for _, group := range []string{"landing-desktop-account", "landing-mobile-controls"} {
+			tag := `<div class="` + group + `">`
+			page = strings.Replace(page, tag, tag+"\n            "+lang, 1)
+		}
+		const gateway = `<li><a href="https://ethna.me">`
+		var ecosystem strings.Builder
+		for _, name := range []string{"EachRoot", "KinPage", "KinTalk", "KinLink"} {
+			host := strings.ToLower(name) + ".eachroot.org"
+			if name == "EachRoot" {
+				host = "eachroot.org"
+			}
+			fmt.Fprintf(&ecosystem, `<li><a href="https://%s/%s">%s</a></li>`+"\n                ", host, suffix, name)
+		}
+		page = strings.Replace(page, gateway, ecosystem.String()+gateway, 1)
+		js = strings.ReplaceAll(js, "'/assets/", "'"+assets+"assets/") + "\n" + languageLinks
+		if err := os.WriteFile(filepath.Join(dir, "index.html"), []byte(page), 0644); err != nil {
+			return err
+		}
+		if err := os.WriteFile(filepath.Join(dir, "home.js"), []byte(js), 0644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+const languageLinks = `
+function syncLanguageLinks() {
+  const section = location.hash.slice(1);
+  document.querySelectorAll('.site-language').forEach(link => {
+    link.hash = section && document.getElementById(section) ? section : '';
+  });
+}
+window.addEventListener('hashchange', syncLanguageLinks);
+syncLanguageLinks();
+`

@@ -62,20 +62,9 @@ func build(src fs.FS, out string) error {
 		`src="/home.js"`, `src="./home.js"`,
 		`"/assets/`, `"./assets/`,
 		"Kinpage", "KinPage",
-		"</title>", "</title>\n    "+`<link rel="canonical" href="https://kinpin.eachroot.org/" />`,
 	).Replace(buf.String())
-	if err := os.WriteFile(filepath.Join(out, "index.html"), []byte(html), 0644); err != nil {
+	if err := writePages(src, out, html); err != nil {
 		return err
-	}
-	for _, name := range []string{"home.css", "home.js"} {
-		content, err := fs.ReadFile(src, name)
-		if err != nil {
-			return err
-		}
-		content = bytes.ReplaceAll(content, []byte("'/assets/"), []byte("'./assets/"))
-		if err := os.WriteFile(filepath.Join(out, name), content, 0644); err != nil {
-			return err
-		}
 	}
 	assets, err := fs.Sub(src, "assets")
 	if err != nil {
