@@ -4,6 +4,10 @@ KinPin 是 [EachRoot（森邻）](https://github.com/eachroot) 旗下可自托�
 
 站点可以来自 [KinPage](https://github.com/eachroot/kinpage) 或其他 IPFS 发布工具。客户用以太坊钱包、Google 或 GitHub 登录后可自行登记站点并领取站点令牌。发布客户端可接入 [KinPin API](API.md)。
 
+[KinPin 产品官网](https://kinpin.eachroot.org/) 只提供公开介绍。当前请在 [pin.ethna.me](https://pin.ethna.me/activate) 开通站点，进入[工作台](https://pin.ethna.me/console) 管理。`kinpin.eachroot.com` 是登录、控制台和管理 API 的规划地址，尚未启用。托管站点和快照沿用 `ethna.me`。
+
+产品官网复用服务的首页模板。在仓库根目录运行 `go run ./cmd/kinpin-site -out ./site-preview` 可生成静态预览。输出目录需为空。GitHub Pages 从 `main` 发布公开页面和资源，登录、站点设置、管理 API 和用户数据留在服务端。
+
 首页 `/`（也可从 `/sites/` 打开）展示站点固定流程，提供开通与工作台入口。`/activate` 用于登记站点，`/console` 是工作台概览。在 `/console/sites` 可以查找站点、核对同步结果并复制访问网址，在 `/console/access` 可以查看账户及关联已有站点。`/admin` 供超级管理员查看全站站点、签发客户开通码和修改品牌。原有的 `/settings` 仍可进入站点管理。
 
 ```mermaid
