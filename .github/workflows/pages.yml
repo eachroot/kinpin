@@ -1,0 +1,59 @@
+name: KinPin product site
+on:
+  push:
+    branches: [main]
+    paths: &site_files
+      - 'settings/home.html'
+      - 'settings/brand.html'
+      - 'settings/home.css'
+      - 'settings/home.js'
+      - 'settings/assets/**'
+      - 'cmd/kinpin-site/**'
+      - '.github/workflows/pages.yml'
+      - 'go.mod'
+  pull_request:
+    branches: [main]
+    paths: *site_files
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kinpin-pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the public homepage
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test ./cmd/kinpin-site
+      - run: go run ./cmd/kinpin-site -out "$RUNNER_TEMP/public"
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: ${{ runner.temp }}/public
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
