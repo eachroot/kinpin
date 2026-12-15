@@ -1,6 +1,6 @@
-# Kinpage Hosting 接口文档
+# KinPin 接口文档
 
-接口版本为 `/api/v1`。Kinpin 追踪已登记的 ENS 或 IPNS 名称，递归固定整站并核验快照。Kinpage 等客户端可以查询托管进度、保存公共网关设置，以及分享长期托管或指定版本的网址。
+接口版本为 `/api/v1`。KinPin 追踪已登记的 ENS 或 IPNS 名称，递归固定整站并核验快照。KinPage 等客户端可以查询托管进度、保存公共网关设置，以及分享长期托管或指定版本的网址。
 
 ## API 地址和认证
 
@@ -8,17 +8,19 @@
 
 ethna.me 的生产实例使用 `https://pin.ethna.me`。站点的托管和快照地址以接口返回的 `url` 为准。
 
-生产实例用 Cloudflare Configuration Rule 为 `pin.ethna.me` 的 `/healthz`、`/api/v1/sites` 和 `/api/v1/sites/` 下的请求关闭 Browser Integrity Check，方便程序访问。API 在 Kinpin 服务端验证令牌。[Cloudflare 按路径配置 Browser Integrity Check](https://developers.cloudflare.com/waf/tools/browser-integrity-check/#disable-selectively)
+生产实例用 Cloudflare Configuration Rule 为 `pin.ethna.me` 的 `/healthz`、`/api/v1/sites` 和 `/api/v1/sites/` 下的请求关闭 Browser Integrity Check，方便程序访问。API 在 KinPin 服务端验证令牌。[Cloudflare 按路径配置 Browser Integrity Check](https://developers.cloudflare.com/waf/tools/browser-integrity-check/#disable-selectively)
 
-发布客户端使用 `Authorization: Bearer <token>` 访问管理接口。钱包挑战和验签接口用于取得客户会话令牌。Kinpin 网页支持 Google 和 GitHub 登录，使用浏览器会话。公开评论读写接口接受匿名请求。JSON 请求使用 `Content-Type: application/json`，响应使用 UTF-8。
+发布客户端使用 `Authorization: Bearer <token>` 访问管理接口。钱包挑战和验签接口用于取得客户会话令牌。KinPin 网页支持 Google 和 GitHub 登录，使用浏览器会话。公开评论读写接口接受匿名请求。JSON 请求使用 `Content-Type: application/json`，响应使用 UTF-8。
 
 - 服务端的 `KINPAGE_HOSTING_TOKEN` 是管理员令牌，允许登记站点、管理全部站点、签发开通码和发放客户令牌。
-- 客户令牌只允许读取、同步和配置获授权的一个站点。浏览器设置页和 Kinpage 都可以使用该令牌。
+- 客户令牌只允许读取、同步和配置获授权的一个站点。浏览器设置页和 KinPage 都可以使用该令牌。
 - 钱包会话可以管理该账号关联的站点。登记新站点使用账号自助额度或有效开通码。
 
 ## 文章评论
 
-公开评论与管理端共用 Kinpin 的服务地址。评论归属由已登记的站点标识、固定来源和文章 ID 确定。管理端沿用站点的现有授权范围。
+本节记录 KinPin 内置评论接口。接入 Nostr 评论请参阅 [KinTalk](https://github.com/eachroot/kintalk) 和 [KinTalk-kit](https://github.com/eachroot/kintalk-kit)。
+
+公开评论与管理端共用 KinPin 的服务地址。评论归属由已登记的站点标识、固定来源和文章 ID 确定。管理端沿用站点的现有授权范围。
 
 | 方法与路径 | 用途 |
 | --- | --- |
@@ -145,11 +147,11 @@ Content-Type: application/json
 | `POST /api/v1/sites/claim` | 登录后提交 `{"token":"<站点令牌>"}`，将该站点授权给当前账号 |
 | `DELETE /api/v1/sites/{slug}/social/{provider}` | 兼容旧客户端，用于撤销一个独立社交账号在此站点的授权。账号有多种登录方式时返回 `409 account_identity_linked` |
 
-浏览器会话有效期为 8 小时。使用会话的写请求须来自 Kinpin 的相同 Origin，并通过 `X-Kinpin-Session` 提供当前会话的 `ref`。
+浏览器会话有效期为 8 小时。使用会话的写请求须来自 KinPin 的相同 Origin，并通过 `X-Kinpin-Session` 提供当前会话的 `ref`。
 
 ### 账号设置
 
-钱包和社交平台绑定到 Kinpin 账号。站点按账号授权。登录方式通过账号接口读取，使用社交会话时须同时提供 `X-Kinpin-Session`。
+钱包和社交平台绑定到 KinPin 账号。站点按账号授权。登录方式通过账号接口读取，使用社交会话时须同时提供 `X-Kinpin-Session`。
 
 | 方法和路径 | 功能 |
 | --- | --- |
@@ -159,7 +161,7 @@ Content-Type: application/json
 | `POST /api/v1/account/social/{provider}` | 提交 `{"merge":false}`，取得授权 `url`，并写入本次关联的浏览器 Cookie。完成 OAuth 后返回账号设置 |
 | `DELETE /api/v1/account/identities/{provider}` | 解除 `wallet`、`github` 或 `google` 登录方式，成功返回 `204` |
 
-当另一种登录方式已有 Kinpin 账号时，须在发起签名或授权前确认合并，并传入 `merge: true`。验证成功后，双方原有的站点权限合并。每个账号可关联一个钱包和每个平台的一个身份。已有账号或同类身份发生冲突时，返回 `account_merge_required` 或 `account_provider_conflict`。解除关联后，站点授权留在原账号。删除最后一种方式时返回 `409 last_login_method`。
+当另一种登录方式已有 KinPin 账号时，须在发起签名或授权前确认合并，并传入 `merge: true`。验证成功后，双方原有的站点权限合并。每个账号可关联一个钱包和每个平台的一个身份。已有账号或同类身份发生冲突时，返回 `account_merge_required` 或 `account_provider_conflict`。解除关联后，站点授权留在原账号。删除最后一种方式时返回 `409 last_login_method`。
 
 ## 自助登记与存储额度
 
@@ -263,7 +265,7 @@ Content-Type: application/json
 | `source` | string | 规范化后的 ENS 或 IPNS 名称 |
 | `revision` | string，可省略 | 登记或发布来源的版本，用于确认删除时对应的是同一份登记 |
 | `status` | string | 当前同步状态，见下表 |
-| `swarmPeerId` | string，可省略 | Kinpin 的 IPFS 节点 ID。返回此字段时，发布端可通过同一 HTTPS 服务地址的 WebSocket 与该节点建立直连。 |
+| `swarmPeerId` | string，可省略 | KinPin 的 IPFS 节点 ID。返回此字段时，发布端可通过同一 HTTPS 服务地址的 WebSocket 与该节点建立直连。 |
 | `url` | string | 长期托管网址，内容随当前快照更新 |
 | `lastChecked` | string，可省略 | 最近一次检查完成的 UTC 时间，使用 RFC 3339 |
 | `observed` | string，可省略 | 最近一次检查解析出的 `/ipfs/<CID>[/子目录]`。解析失败时省略。 |
@@ -275,7 +277,7 @@ Content-Type: application/json
 
 ### 同步状态
 
-| `status` | 含义 | Kinpage 可显示 |
+| `status` | 含义 | KinPage 可显示 |
 | --- | --- | --- |
 | `pending` | 尚无首轮检查结果 | 等待同步 |
 | `syncing` | 正在排队或检查 | 正在同步 |
@@ -300,7 +302,7 @@ Content-Type: application/json
 
 使用 `false` 关闭。相同请求可以重试。服务已接入公共网关，且站点来源是可用的单级 `.eth` 名称时，返回的站点对象会包含 `gateway`。例如 `{"url":"https://example.gateway.example/","enabled":true}`。同一个 ENS 名称可以在一个托管站点启用。
 
-`enabled` 表示设置已保存。原地址在 ENS 的内容记录与已核验版本的来源一致时由 Kinpin 提供快照，响应头 `X-Kinpin-Snapshot` 包含快照 ID。开关关闭、尚无匹配的已核验版本或服务暂时不可达时，公共网关继续按当前 ENS 记录解析。托管网址和快照网址可以独立使用。
+`enabled` 表示设置已保存。原地址在 ENS 的内容记录与已核验版本的来源一致时由 KinPin 提供快照，响应头 `X-Kinpin-Snapshot` 包含快照 ID。开关关闭、尚无匹配的已核验版本或服务暂时不可达时，公共网关继续按当前 ENS 记录解析。托管网址和快照网址可以独立使用。
 
 ### 删除站点
 
@@ -308,7 +310,7 @@ Content-Type: application/json
 
 ### 客户令牌
 
-管理员、关联钱包或关联社交账号可以调用 `PUT /api/v1/sites/{slug}/access`，请求为 `{"token":"kp_<base64url>"}`。使用 32 个密码学随机字节，以无填充的 base64url 编码并加前缀 `kp_`。每个站点有一个客户令牌，可以用相同请求重试。更换令牌后旧令牌失效，传 `{"token":""}` 撤销。Kinpin 使用 SHA-256 摘要验证客户端令牌，并加密保存可供查看的副本。
+管理员、关联钱包或关联社交账号可以调用 `PUT /api/v1/sites/{slug}/access`，请求为 `{"token":"kp_<base64url>"}`。使用 32 个密码学随机字节，以无填充的 base64url 编码并加前缀 `kp_`。每个站点有一个客户令牌，可以用相同请求重试。更换令牌后旧令牌失效，传 `{"token":""}` 撤销。KinPin 使用 SHA-256 摘要验证客户端令牌，并加密保存可供查看的副本。
 
 同一授权范围内可以调用 `GET /api/v1/sites/{slug}/access` 读取 `{"token":"kp_…"}`。使用浏览器会话时须提供当前的 `X-Kinpin-Session`。响应禁止缓存。旧版只有摘要的令牌在客户端下次成功使用后自动补存。未配置令牌时返回 `404 site_token_not_configured`，旧令牌尚未补存时返回 `404 site_token_not_saved`。
 
@@ -337,12 +339,12 @@ Invoke-RestMethod -Method Put -Uri $accessUri -Headers @{ Authorization = "Beare
 
 这些接口错误返回 JSON，例如 `{"error":"site not found"}`。客户端可按状态码决定处理方式，`error` 和 `lastError` 用于展示排查信息。托管网址在首个已核验快照出现前返回 `503`，并带有 `Retry-After: 30`。
 
-## Kinpage 接入顺序
+## KinPage 接入顺序
 
 1. **配置服务。** 保存 API 地址、站点 `slug` 和令牌。用 `GET /healthz` 检查连通性，用带令牌的管理请求验证权限。
 2. **接入已登记站点。** 使用客户令牌时，由服务管理员登记站点。自托管时，客户端可以使用管理员令牌自动登记。Windows 端的 `Library.PublishSiteContext` 在发布并保存本地记录后已有 `publisher.Result.IPNS` 和 `publisher.Result.CID`。用 `Result.IPNS` 作 `source`，需要配合公共网关时登记 `example.eth` 这样的 ENS 名称。后续发布沿用同一个登记。
 3. **每次发布后检查托管。** 本地 IPNS 发布成功后，可在后台调用 `POST /api/v1/sites/{slug}/sync` 加速更新。用 `GET /api/v1/sites/{slug}` 获取进度。将首次登记和手动同步的网络错误显示在托管状态中，本地 IPNS 发布结果单独保留。
-4. **确认本次版本。** 对 Kinpage 直接发布的根目录，预期路径是 `/ipfs/<Result.CID>`。比较时可用 CID 库把两边转成同一种 CID 表示，源指向子目录时也要比较路径。请让发布端保持在线，直到返回的 `current.path` 与本次目标一致。如果这轮检查失败，用户仍可打开已有快照并稍后重试。
+4. **确认本次版本。** 对 KinPage 直接发布的根目录，预期路径是 `/ipfs/<Result.CID>`。比较时可用 CID 库把两边转成同一种 CID 表示，源指向子目录时也要比较路径。请让发布端保持在线，直到返回的 `current.path` 与本次目标一致。如果这轮检查失败，用户仍可打开已有快照并稍后重试。
 5. **展示网址。** 分享长期入口用 `url`。分享当前这一版用 `current.url`，分享历史记录用 `snapshots[].url`。直接使用服务端返回的完整网址。
 
 部署和本地请求示例见 [项目 README](README.md)。接口以 [HTTP 实现](http.go) 和 [同步状态实现](tracker.go) 为准。

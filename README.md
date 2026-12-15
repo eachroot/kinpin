@@ -1,14 +1,14 @@
-# Kinpin
+# KinPin（邻存）
 
-Kinpin 是一个可自托管的 IPFS 站点固定服务。登记一次 ENS 名称或原生 IPNS 名称，服务就会追踪它的更新，并为每个完整版本保留可直接访问的快照地址。发布者继续使用原来的工具发文章，IPNS 私钥留在发布者手里。
+KinPin 是 [EachRoot（森邻）](https://github.com/eachroot) 旗下可自托管的 IPFS 站点固定服务。登记一次 ENS 名称或原生 IPNS 名称，服务就会追踪它的更新，并为每个完整版本保留可直接访问的快照地址。发布者继续使用原来的工具发文章，IPNS 私钥留在发布者手里。
 
-站点可以来自 Kinpage 或其他 IPFS 发布工具。客户用以太坊钱包、Google 或 GitHub 登录后可自行登记站点并领取站点令牌。发布客户端可接入 [Kinpin API](API.md)。
+站点可以来自 [KinPage](https://github.com/eachroot/kinpage) 或其他 IPFS 发布工具。客户用以太坊钱包、Google 或 GitHub 登录后可自行登记站点并领取站点令牌。发布客户端可接入 [KinPin API](API.md)。
 
 首页 `/`（也可从 `/sites/` 打开）展示站点固定流程，提供开通与工作台入口。`/activate` 用于登记站点，`/console` 是工作台概览。在 `/console/sites` 可以查找站点、核对同步结果并复制访问网址，在 `/console/access` 可以查看账户及关联已有站点。`/admin` 供超级管理员查看全站站点、签发客户开通码和修改品牌。原有的 `/settings` 仍可进入站点管理。
 
 ```mermaid
 flowchart LR
-    A["Kinpage 或其他工具发布站点"] --> B["ENS 或 IPNS"]
+    A["KinPage 或其他工具发布站点"] --> B["ENS 或 IPNS"]
     B --> C["定期解析到 CID"]
     C --> D["Kubo 递归固定完整站点"]
     D --> E["离线核验数据块和首页"]
@@ -63,21 +63,21 @@ KINPIN_BRAND_LOGO_FILE=/brand/logo.svg
 KINPIN_BRAND_ICON_FILE=/brand/favicon.png
 ```
 
-使用 Nginx 时，仓库里的 Kinpin 配置为品牌保存接口设有 6 MiB 请求上限，足够连同表单上传两个 2 MiB 图片。Google 和 GitHub 授权页的应用名称在各自的 OAuth 应用设置里填写。
+使用 Nginx 时，仓库里的 KinPin 配置为品牌保存接口设有 6 MiB 请求上限，足够连同表单上传两个 2 MiB 图片。Google 和 GitHub 授权页的应用名称在各自的 OAuth 应用设置里填写。
 
 ## 登记站点
 
 ### 网页开通
 
-1. 从开通页用钱包签名或已启用的社交账号登录。自助开通默认开启，每个账号默认有 1 个站点名额。[Kinpin 开通页](https://pin.ethna.me/activate)
+1. 从开通页用钱包签名或已启用的社交账号登录。自助开通默认开启，每个账号默认有 1 个站点名额。[KinPin 开通页](https://pin.ethna.me/activate)
 2. 填入站点标识和已发布的 ENS 或 IPNS 名称。登记后从站点详情复制站点令牌供发布客户端使用。
-3. 以后用登记时的账号登录，即可查看和管理站点。符合条件的单级 `.eth` 来源可以按需启用公共网关。原生 IPNS 来源可以使用 Kinpin 的托管和快照网址。
+3. 以后用登记时的账号登录，即可查看和管理站点。符合条件的单级 `.eth` 来源可以按需启用公共网关。原生 IPNS 来源可以使用 KinPin 的托管和快照网址。
 
 超级管理员可在「开通与额度」设置全站开关与账号名额。已签发的旧版开通码仍可在原有效期内兑换。
 
-在站点详情点击「查看令牌」，即可查看并复制当前站点令牌。管理员和已关联的账号可以查看。旧版令牌在发布客户端下一次用原令牌请求 Kinpin 时自动加密保存。
+在站点详情点击「查看令牌」，即可查看并复制当前站点令牌。管理员和已关联的账号可以查看。旧版令牌在发布客户端下一次用原令牌请求 KinPin 时自动加密保存。
 
-钱包、GitHub 和 Google 可以在「账号设置」关联为同一 Kinpin 账号的登录方式。关联时须签名或完成平台授权。两种身份已各自拥有 Kinpin 账号时，确认合并后即可用任一种登录方式访问两个账号原有的站点。钱包登录使用链下签名，当前支持普通 Ethereum 钱包账户。[Sign-In with Ethereum](https://eips.ethereum.org/EIPS/eip-4361)
+钱包、GitHub 和 Google 可以在「账号设置」关联为同一 KinPin 账号的登录方式。关联时须签名或完成平台授权。两种身份已各自拥有 KinPin 账号时，确认合并后即可用任一种登录方式访问两个账号原有的站点。钱包登录使用链下签名，当前支持普通 Ethereum 钱包账户。[Sign-In with Ethereum](https://eips.ethereum.org/EIPS/eip-4361)
 
 用钱包或社交账号登录后，在「账号设置」输入站点令牌，可以将已有站点授权给当前账号。解除某种登录方式后，原账号仍可用其余方式管理原有站点。
 
@@ -85,14 +85,14 @@ KINPIN_BRAND_ICON_FILE=/brand/favicon.png
 
 ### 启用 Google 和 GitHub 登录
 
-分别注册所需的平台应用。在部署环境的 `.env` 中填入对应的 Client ID 和 Client Secret，再重建并重启 Kinpin 服务。回调地址以 `KINPAGE_HOSTING_BASE_URL` 为源站，拼接各平台对应的路径。下表使用生产域名。
+分别注册所需的平台应用。在部署环境的 `.env` 中填入对应的 Client ID 和 Client Secret，再重建并重启 KinPin 服务。回调地址以 `KINPAGE_HOSTING_BASE_URL` 为源站，拼接各平台对应的路径。下表使用生产域名。
 
 | 平台 | 环境变量 | 回调地址 |
 | --- | --- | --- |
 | Google Web OAuth Client | `KINPIN_GOOGLE_CLIENT_ID` 和 `KINPIN_GOOGLE_CLIENT_SECRET` | `https://pin.ethna.me/auth/social/google/callback` |
 | GitHub OAuth App | `KINPIN_GITHUB_CLIENT_ID` 和 `KINPIN_GITHUB_CLIENT_SECRET` | `https://pin.ethna.me/auth/social/github/callback` |
 
-每个平台可独立启用。社交登录在生产环境使用 HTTPS，本地测试可用 `http://localhost` 搭配预览服务的端口。Kinpin 保存用于匹配站点的账号标识摘要。社交会话保存在服务进程中，服务重启后重新登录，已有的关联继续有效。[Google 配置文档](https://developers.google.com/identity/openid-connect/openid-connect) · [GitHub OAuth App 配置文档](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app)
+每个平台可独立启用。社交登录在生产环境使用 HTTPS，本地测试可用 `http://localhost` 搭配预览服务的端口。KinPin 保存用于匹配站点的账号标识摘要。社交会话保存在服务进程中，服务重启后重新登录，已有的关联继续有效。[Google 配置文档](https://developers.google.com/identity/openid-connect/openid-connect) · [GitHub OAuth App 配置文档](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app)
 
 ### 管理员通过接口登记
 
@@ -164,7 +164,7 @@ docker compose logs --tail 50 hosting
 
 - 在 `.env` 把 `KINPAGE_HOSTING_BASE_URL` 改成对外 HTTPS 地址，例如 `https://hosting.example.com`。
 - 给该域名及其通配子域 `*.hosting.example.com` 配置 DNS 和 TLS。在服务器反向代理中把它们转发到 `127.0.0.1:8790`，保留访问者请求的 `Host`。
-- 每份 SQLite 站点数据库由一个 Kinpin 进程使用。为 `hosting-state` 和 `kubo-data` 两个 Compose 数据卷做备份，分别保存业务状态和已固定的 IPFS 内容。
+- 每份 SQLite 站点数据库由一个 KinPin 进程使用。为 `hosting-state` 和 `kubo-data` 两个 Compose 数据卷做备份，分别保存业务状态和已固定的 IPFS 内容。
 - 当前会保留全部已通过核验的版本。遇到首页校验失败时，候选数据也可能已经固定在 Kubo 中。部署时预留磁盘空间。
 
 如果直接运行 Go 二进制，先准备独立的 Kubo 实例，并按 `configure-kubo.sh` 配置只读本地网关。程序默认连接 `http://127.0.0.1:5001` 和 `http://127.0.0.1:8080`，可用 `KINPAGE_HOSTING_KUBO_RPC`、`KINPAGE_HOSTING_KUBO_GATEWAY` 覆盖。Docker Compose 会自动配置这些参数。
@@ -175,11 +175,11 @@ docker compose logs --tail 50 hosting
 
 令牌的查看副本以密文保存在站点数据库中。迁移或还原数据库时一并保留同目录下的 `<数据库文件名>.site-token.key`，例如 `sites.sqlite.site-token.key`。
 
-首次打开新数据库时，Kinpin 在一个事务中导入 `KINPAGE_HOSTING_STATE_FILE` 指向的旧 JSON，默认是 `data/sites.json`。导入后保留原文件，后续启动读取 SQLite。导入失败会在开始提供服务前报错，修复源文件后可以重启重试。直接运行程序时，可以用 `KINPIN_SQLITE_FILE` 指定数据库位置。品牌和社交登录配置保存在旧 JSON 所在目录的 `branding.json` 和 `social.json`。
+首次打开新数据库时，KinPin 在一个事务中导入 `KINPAGE_HOSTING_STATE_FILE` 指向的旧 JSON，默认是 `data/sites.json`。导入后保留原文件，后续启动读取 SQLite。导入失败会在开始提供服务前报错，修复源文件后可以重启重试。直接运行程序时，可以用 `KINPIN_SQLITE_FILE` 指定数据库位置。品牌和社交登录配置保存在旧 JSON 所在目录的 `branding.json` 和 `social.json`。
 
-从旧版升级时，先停止旧 Kinpin 实例并备份 `hosting-state`。新版使用同一个数据卷，在事务中迁移旧的逐站授权。每种旧登录身份保留原有的站点权限，身份绑定由用户在「账号设置」验证后完成。
+从旧版升级时，先停止旧 KinPin 实例并备份 `hosting-state`。新版使用同一个数据卷，在事务中迁移旧的逐站授权。每种旧登录身份保留原有的站点权限，身份绑定由用户在「账号设置」验证后完成。
 
-旧版 Kinpin 使用升级前的 SQLite 备份启动。需要导出为旧 JSON 时，先停止实例，并将 `KINPAGE_HOSTING_STATE_FILE` 指向下方命令生成的新文件。旧 JSON 支持每站每个平台一个身份。若站点授权包含同平台的多个身份，导出会报错。SQLite 备份保留完整的账号关系。
+旧版 KinPin 使用升级前的 SQLite 备份启动。需要导出为旧 JSON 时，先停止实例，并将 `KINPAGE_HOSTING_STATE_FILE` 指向下方命令生成的新文件。旧 JSON 支持每站每个平台一个身份。若站点授权包含同平台的多个身份，导出会报错。SQLite 备份保留完整的账号关系。
 
 ```powershell
 go run . export-sites ./data/sites.sqlite ./data/sites.rollback.json
@@ -199,42 +199,44 @@ curl -fsS -H 'Host: pin.ethna.me' http://127.0.0.1:8790/healthz
 
 `compose.ethna.yaml` 让 Nginx 通过 `my_net` 网络访问托管服务。安装 `deploy/00-kinpin.conf` 到 Nginx 的 `conf.d`，运行 `nginx -t` 检查后再重载。配置使用现有网关的源站证书和回源校验。健康入口为 [pin.ethna.me/healthz](https://pin.ethna.me/healthz)。
 
-该部署也在 `pin.ethna.me` 提供 IPFS WebSocket。支持此功能的 Kinpage 在发布或触发同步时会连接这一入口，Kinpin 通过该连接递归拉取内容。Kubo 管理 API 仍监听容器回环地址。
+该部署也在 `pin.ethna.me` 提供 IPFS WebSocket。支持此功能的 KinPage 在发布或触发同步时会连接这一入口，KinPin 通过该连接递归拉取内容。Kubo 管理 API 仍监听容器回环地址。
 
 ### 在原来的公共网关地址打开托管站点
 
 1. 登记来源时选用对应的 ENS 名称，例如 `example.eth`。
-2. 用站点令牌打开 [Kinpin 站点设置](https://pin.ethna.me/settings)。勾选「通过公共网关提供已核验版本」并保存。
+2. 用站点令牌打开 [KinPin 站点设置](https://pin.ethna.me/settings)。勾选「通过公共网关提供已核验版本」并保存。
 3. 确认当前发布的版本已核验，再用原地址打开首页和站内资源。例如 `https://example.gateway.example/` 响应中的 `X-Kinpin-Snapshot` 标明本次读取的快照。
 
 控制台为有公共网关的站点显示 ENS 名称。打开或复制站点网址时使用公共网关地址，历史快照各自提供固定版本的链接。
 
-只要 ENS 的内容记录仍指向该快照的来源，Kinpin 就能在 IPNS 暂时解析失败时继续提供已固定版本。网关会在关闭设置、尚未核验或 ENS 改指其他来源时按公开记录正常解析。浏览器地址始终使用原来的网关域名。
+只要 ENS 的内容记录仍指向该快照的来源，KinPin 就能在 IPNS 暂时解析失败时继续提供已固定版本。网关会在关闭设置、尚未核验或 ENS 改指其他来源时按公开记录正常解析。浏览器地址始终使用原来的网关域名。
 
-生产 Compose 覆盖文件将 `KINPAGE_HOSTING_ENS_GATEWAY_DOMAIN` 设为 `ethna.me`。公共网关统一向 Kinpin 请求已启用的站点。主机名由登记的单级 `.eth` 来源推导，保存设置时无需增加 DNS 记录或更新代理配置。独立部署可以仅使用 Kinpin 的托管和快照网址。[Ethna 网关 Nginx 配置](https://github.com/eachroot/ethna-gateway/blob/main/ethna.me.conf)
+生产 Compose 覆盖文件将 `KINPAGE_HOSTING_ENS_GATEWAY_DOMAIN` 设为 `ethna.me`。公共网关统一向 KinPin 请求已启用的站点。主机名由登记的单级 `.eth` 来源推导，保存设置时无需增加 DNS 记录或更新代理配置。独立部署可以仅使用 KinPin 的托管和快照网址。[Ethna 网关 Nginx 配置](https://github.com/eachroot/ethna-gateway/blob/main/ethna.me.conf)
 
 ## 在文章页开放评论
 
-在 Kinpin 的站点设置里开启「文章评论」，复制页面生成的嵌入代码。放到 Kinpage「站点设置 → 自定义代码 → Body 结尾」，启用并重新发布。站点登记来源可以是 ENS 名称，也可以是原生 IPNS 名称。
+新站点可使用 [KinTalk（邻语）](https://github.com/eachroot/kintalk) 和 [KinTalk-kit 网页组件](https://github.com/eachroot/kintalk-kit) 接入 Nostr 评论。以下说明适用于仍在使用 KinPin 内置评论的站点，两套服务分别保存留言。
 
-文章页直接显示评论和留言表单。组件读取页面同目录的公开 article.json，用其中的文章 ID 和嵌入代码里的站点登记查询评论。因此路径网关、子域名网关和文章自定义路径可以共用同一串。已开启脚本或联网限制的网关需要允许加载 Kinpin 的脚本、样式和评论接口。
+在 KinPin 的站点设置里开启「文章评论」，复制页面生成的嵌入代码。放到 KinPage「站点设置 → 自定义代码 → Body 结尾」，启用并重新发布。站点登记来源可以是 ENS 名称，也可以是原生 IPNS 名称。
 
-新留言进入站点设置的「待审核」列表。站主批准后，浏览器下次加载评论列表即可看到留言。站点令牌用于管理页面，嵌入代码只包含公开的站点标识和服务地址。评论随站点数据库保存，使用同一数据卷备份。面向公网的网站应使用固定的 Kinpin HTTPS 地址。
+文章页直接显示评论和留言表单。组件读取页面同目录的公开 article.json，用其中的文章 ID 和嵌入代码里的站点登记查询评论。因此路径网关、子域名网关和文章自定义路径可以共用同一串。已开启脚本或联网限制的网关需要允许加载 KinPin 的脚本、样式和评论接口。
+
+新留言进入站点设置的「待审核」列表。站主批准后，浏览器下次加载评论列表即可看到留言。站点令牌用于管理页面，嵌入代码只包含公开的站点标识和服务地址。评论随站点数据库保存，使用同一数据卷备份。面向公网的网站应使用固定的 KinPin HTTPS 地址。
 
 ### 在 Telegram 频道审核
 
-1. 在 BotFather 为站点创建专用 Bot。在 Kinpin 打开「站点设置 → 文章评论 → Telegram 审核」，填写令牌并保存。Kinpin 验证 Bot 身份、注册本站 Webhook，并加密保存凭据。每个 Bot 可绑定一个站点。
-2. 将 Bot 加到审核频道，设为管理员并开启发帖权限。使用公开频道时，在 Kinpin 填写频道的 `@用户名`。生成一次性命令并发到该频道。命令 15 分钟内有效。
-3. 由频道管理员点击 Bot 发出的「确认绑定」，再刷新 Kinpin 设置。确认者自动加入站点审核名单。站点管理者可以按 Telegram 数字用户 ID 修改名单。
+1. 在 BotFather 为站点创建专用 Bot。在 KinPin 打开「站点设置 → 文章评论 → Telegram 审核」，填写令牌并保存。KinPin 验证 Bot 身份、注册本站 Webhook，并加密保存凭据。每个 Bot 可绑定一个站点。
+2. 将 Bot 加到审核频道，设为管理员并开启发帖权限。使用公开频道时，在 KinPin 填写频道的 `@用户名`。生成一次性命令并发到该频道。命令 15 分钟内有效。
+3. 由频道管理员点击 Bot 发出的「确认绑定」，再刷新 KinPin 设置。确认者自动加入站点审核名单。站点管理者可以按 Telegram 数字用户 ID 修改名单。
 4. 绑定后，Bot 会推送新收到的留言。审核人可以在频道点「通过」或「隐藏」。原帖显示最新审核状态，首次审核完成后移除按钮。站点设置可重试失败的通知。
 
 为同一个 Bot 保存新令牌可以继续使用已有频道。更换或移除 Bot 后，重新绑定频道即可继续审核，旧留言保存在站点的审核列表中。
 
-平台需要一个可公网访问的 HTTPS 回调入口。默认使用 Kinpin 的 HTTPS 主地址，反向代理需要转发 `/api/v1/integrations/telegram/webhook/` 下的站点路径。本地联调可用 `KINPIN_TELEGRAM_WEBHOOK_URL` 指定公网入口的完整基础地址，例如 `https://hooks.example.com/api/v1/integrations/telegram/webhook`。 [Telegram Webhook](https://core.telegram.org/bots/api#setwebhook)
+平台需要一个可公网访问的 HTTPS 回调入口。默认使用 KinPin 的 HTTPS 主地址，反向代理需要转发 `/api/v1/integrations/telegram/webhook/` 下的站点路径。本地联调可用 `KINPIN_TELEGRAM_WEBHOOK_URL` 指定公网入口的完整基础地址，例如 `https://hooks.example.com/api/v1/integrations/telegram/webhook`。 [Telegram Webhook](https://core.telegram.org/bots/api#setwebhook)
 
 备份站点数据库时同时保存同目录的密钥文件，默认是 `sites.sqlite.telegram.key`。已有的实例级共享 Bot 通过 `KINPIN_TELEGRAM_BOT_TOKEN` 和 `KINPIN_TELEGRAM_WEBHOOK_SECRET` 接入。
 
-评论与通知任务一起保存在站点数据库中。Kinpin 重启后会恢复未完成的任务。发送超时可能在频道产生重复帖，已登记的原帖可以操作。
+评论与通知任务一起保存在站点数据库中。KinPin 重启后会恢复未完成的任务。发送超时可能在频道产生重复帖，已登记的原帖可以操作。
 
 公开频道的读者可以看到 Bot 帖里的待审核留言。通过和隐藏仍决定留言是否出现在站点的文章页。
 
