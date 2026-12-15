@@ -32,6 +32,7 @@ type config struct {
 	gatewayURL       *url.URL
 	gatewayHost      string
 	swarmWebSocket   bool
+	swarmHost        string
 	interval         time.Duration
 	syncTimeout      time.Duration
 	socialProviders  map[string]oauthCredentials
@@ -244,6 +245,10 @@ func readConfig() (config, error) {
 		return config{}, err
 	}
 	cfg.swarmWebSocket = getenv("KINPIN_SWARM_WEBSOCKET", "false") == "true"
+	cfg.swarmHost = os.Getenv("KINPIN_SWARM_HOST")
+	if err := cfg.validateSwarmHost(); err != nil {
+		return config{}, err
+	}
 	cfg.interval, err = durationEnv("KINPAGE_HOSTING_CHECK_INTERVAL", "1m")
 	if err != nil {
 		return config{}, err
@@ -261,6 +266,25 @@ func readConfig() (config, error) {
 		return config{}, fmt.Errorf("read branding: %w", err)
 	}
 	return cfg, nil
+}
+
+func (cfg config) validateSwarmHost() error {
+	host := cfg.swarmHost
+	if host == "" {
+		return nil
+	}
+	if !cfg.swarmWebSocket || !strings.Contains(host, ".") || len(host) > 253 ||
+		net.ParseIP(host) != nil || host == cfg.baseURL.Hostname() ||
+		host == cfg.ensGatewayDomain || strings.HasSuffix(host, cfg.hostedSuffix()) ||
+		(cfg.telegramWebhook != nil && host == cfg.telegramWebhook.Hostname()) {
+		return errors.New("KINPIN_SWARM_HOST requires an enabled swarm and a dedicated DNS hostname")
+	}
+	for _, label := range strings.Split(host, ".") {
+		if !labelPattern.MatchString(label) {
+			return errors.New("KINPIN_SWARM_HOST must be a lowercase DNS hostname")
+		}
+	}
+	return nil
 }
 
 func (cfg config) hostedSuffix() string {

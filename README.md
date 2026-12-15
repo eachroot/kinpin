@@ -4,7 +4,17 @@ KinPin 是 [EachRoot（森邻）](https://github.com/eachroot) 旗下可自托�
 
 站点可以来自 [KinPage](https://github.com/eachroot/kinpage) 或其他 IPFS 发布工具。客户用以太坊钱包、Google 或 GitHub 登录后可自行登记站点并领取站点令牌。发布客户端可接入 [KinPin API](API.md)。
 
-[KinPin 产品官网](https://kinpin.eachroot.org/) 只提供公开介绍。当前请在 [pin.ethna.me](https://pin.ethna.me/activate) 开通站点，进入[工作台](https://pin.ethna.me/console) 管理。`kinpin.eachroot.com` 是登录、控制台和管理 API 的规划地址，尚未启用。托管站点和快照沿用 `ethna.me`。
+[KinPin 产品官网](https://kinpin.eachroot.org/) 只提供公开介绍。当前请在 [pin.ethna.me](https://pin.ethna.me/activate) 开通站点，进入[工作台](https://pin.ethna.me/console) 管理。`kinpin.eachroot.com` 正在验证登录、控制台和管理 API。切换前请保留原地址。托管站点和快照沿用 `ethna.me`。
+
+### 独立的 IPFS 直连地址
+
+默认留空 `KINPIN_SWARM_HOST`，继续在管理主机的根路径接收 WebSocket 升级。需要分开部署时，启用 `KINPIN_SWARM_WEBSOCKET=true`，并把 `KINPIN_SWARM_HOST` 设为独立的 DNS 主机名。反向代理应保留 Host 和 WebSocket 升级头。独立主机只处理根路径的 WebSocket 连接，管理请求返回 404。使用自建服务时，请先确认客户端支持单独指定直连主机。
+
+官方服务切换前需要验证以下各项。
+
+1. 保留原回调，在提供方登记并验证 `https://kinpin.eachroot.com/auth/social/google/callback` 和 `https://kinpin.eachroot.com/auth/social/github/callback`。确认会话、钱包签名、站点令牌和 Telegram 回调可用。
+2. 单独验证新管理主机与 `KINPIN_SWARM_HOST=pin.ethna.me`。为站点和快照保留 `KINPAGE_HOSTING_PUBLIC_HOST_SUFFIX=--pin.ethna.me`。在旧控制台仍提供服务时，勿将原主机设置为仅允许 IPFS 直连。
+3. 核对站点根 CID、历史快照和已启用的 ENS 网关，确认旧客户端兼容方案后再切换默认值。
 
 产品官网复用服务的首页模板。在仓库根目录运行 `go run ./cmd/kinpin-site -out ./site-preview` 可生成静态预览。输出目录需为空。GitHub Pages 从 `main` 发布公开页面和资源，登录、站点设置、管理 API 和用户数据留在服务端。
 
