@@ -12,7 +12,7 @@ func TestSwarmProxyOnlyUpgradesTheKinpinRoot(t *testing.T) {
 		if r.Header.Get("Upgrade") != "websocket" || r.Header.Get("Connection") != "Upgrade" || r.URL.Path != "/" {
 			t.Error("Kubo did not receive the root WebSocket upgrade")
 		}
-		if r.Header.Get("Cookie") != "" || r.Header.Get("Authorization") != "" {
+		if r.Header.Get("Cookie") != "" || r.Header.Get("Authorization") != "" || r.Header.Get("X-Kinpin-Session") != "" {
 			t.Error("Kinpin credentials were forwarded to the swarm listener")
 		}
 		w.WriteHeader(http.StatusTeapot)
@@ -39,11 +39,60 @@ func TestSwarmProxyOnlyUpgradesTheKinpinRoot(t *testing.T) {
 			r.Header.Set("Upgrade", "websocket")
 			r.Header.Set("Authorization", "Bearer example")
 			r.Header.Set("Cookie", "session=example")
+			r.Header.Set("X-Kinpin-Session", "example")
 		}
 		w := httptest.NewRecorder()
 		s.ServeHTTP(w, r)
 		if w.Code != tc.want {
 			t.Errorf("GET %s (upgrade %t) = %d, want %d", tc.url, tc.upgrade, w.Code, tc.want)
+		}
+	}
+}
+
+func TestDedicatedSwarmHost(t *testing.T) {
+	base, _ := url.Parse("https://kinpin.eachroot.com")
+	setup := config{baseURL: base, publicHostSuffix: "--pin.ethna.me", swarmHost: "pin.ethna.me", swarmWebSocket: true, ensGatewayDomain: "ethna.me"}
+	if err := setup.validateSwarmHost(); err != nil {
+		t.Fatal(err)
+	}
+	for _, bad := range []string{"kinpin.eachroot.com", "ethna.me", "blog--pin.ethna.me", "Pin.ethna.me", "192.0.2.1", "pin.example:443", "https://pin.example", "example..com"} {
+		cfg := setup
+		cfg.swarmHost = bad
+		if cfg.validateSwarmHost() == nil {
+			t.Errorf("accepted invalid peer endpoint %q", bad)
+		}
+	}
+	disabled := setup
+	disabled.swarmWebSocket = false
+	if disabled.validateSwarmHost() == nil {
+		t.Fatal("accepted a peer endpoint without WebSocket support")
+	}
+	s := &hostingHandler{cfg: setup, admin: http.NewServeMux(), swarmProxy: http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusSwitchingProtocols) })}
+	s.admin.HandleFunc("GET /", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) })
+	for _, tc := range []struct {
+		host, path string
+		upgrade    bool
+		want       int
+	}{
+		{"kinpin.eachroot.com", "/", false, 200},
+		{"kinpin.eachroot.com", "/", true, 404},
+		{"kinpin.eachroot.com", "/console", false, 200},
+		{"pin.ethna.me", "/", true, 101},
+		{"pin.ethna.me", "/", false, 404},
+		{"pin.ethna.me:443", "/console", false, 404},
+		{"pin.ethna.me", "/api/v1/auth/session", false, 404},
+		{"pin.ethna.me", "/auth/social/google/callback", false, 404},
+		{"pin.ethna.me", "/api/v1/sites", true, 404},
+	} {
+		r := httptest.NewRequest(http.MethodGet, "https://"+tc.host+tc.path, nil)
+		if tc.upgrade {
+			r.Header.Set("Connection", "Upgrade")
+			r.Header.Set("Upgrade", "websocket")
+		}
+		w := httptest.NewRecorder()
+		s.ServeHTTP(w, r)
+		if w.Code != tc.want {
+			t.Errorf("%s%s (upgrade %t): got %d, want %d", tc.host, tc.path, tc.upgrade, w.Code, tc.want)
 		}
 	}
 }

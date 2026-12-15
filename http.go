@@ -146,6 +146,10 @@ func newHandler(cfg config, store *siteStore, tracker *tracker, transport http.R
 	return s
 }
 
+func isSwarmUpgrade(r *http.Request) bool {
+	return r.Method == http.MethodGet && r.URL.Path == "/" && strings.EqualFold(r.Header.Get("Upgrade"), "websocket")
+}
+
 func newSwarmProxy(target *url.URL, transport http.RoundTripper) http.Handler {
 	return &httputil.ReverseProxy{
 		Transport: transport,
@@ -153,6 +157,7 @@ func newSwarmProxy(target *url.URL, transport http.RoundTripper) http.Handler {
 			request.SetURL(target)
 			request.Out.Header.Del("Authorization")
 			request.Out.Header.Del("Cookie")
+			request.Out.Header.Del("X-Kinpin-Session")
 		},
 	}
 }
@@ -166,13 +171,26 @@ func (s *hostingHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	host = strings.ToLower(strings.TrimSuffix(host, "."))
 	baseHost := s.cfg.baseURL.Hostname()
+	if s.cfg.swarmHost != "" && host == s.cfg.swarmHost {
+		// A dedicated peer endpoint must never expose the console, API or site handler.
+		if s.swarmProxy != nil && isSwarmUpgrade(r) {
+			s.swarmProxy.ServeHTTP(w, r)
+		} else {
+			http.NotFound(w, r)
+		}
+		return
+	}
 	if s.telegram != nil && s.telegram.matchesWebhook(host, r.URL.Path) {
 		defer s.lockSiteRequest(r)()
 		s.telegram.serveWebhook(w, r)
 		return
 	}
 	if host == baseHost {
-		if s.swarmProxy != nil && r.Method == http.MethodGet && r.URL.Path == "/" && strings.EqualFold(r.Header.Get("Upgrade"), "websocket") {
+		if isSwarmUpgrade(r) {
+			if s.cfg.swarmHost != "" || s.swarmProxy == nil {
+				http.NotFound(w, r)
+				return
+			}
 			s.swarmProxy.ServeHTTP(w, r)
 			return
 		}
