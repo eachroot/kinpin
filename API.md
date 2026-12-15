@@ -6,9 +6,9 @@
 
 管理接口使用部署时设置的 `KINPAGE_HOSTING_BASE_URL`，本机默认是 `http://localhost:8790`。下文以这个地址为例，远程对接请使用部署者提供的 HTTPS 地址。
 
-ethna.me 的生产实例使用 `https://pin.ethna.me`。站点的托管和快照地址以接口返回的 `url` 为准。
+官方服务的管理 API 使用 `https://kinpin.eachroot.com`。已有客户端可以继续使用 `https://pin.ethna.me`。IPFS 直连仍使用 `wss://pin.ethna.me/`。站点的托管和快照地址以接口返回的 `url` 为准。
 
-生产实例用 Cloudflare Configuration Rule 为 `pin.ethna.me` 的 `/healthz`、`/api/v1/sites` 和 `/api/v1/sites/` 下的请求关闭 Browser Integrity Check，方便程序访问。API 在 KinPin 服务端验证令牌。[Cloudflare 按路径配置 Browser Integrity Check](https://developers.cloudflare.com/waf/tools/browser-integrity-check/#disable-selectively)
+旧域名的 Cloudflare Configuration Rule 为 `pin.ethna.me` 的 `/healthz`、`/api/v1/sites` 和 `/api/v1/sites/` 下的请求关闭 Browser Integrity Check，方便程序访问。API 在 KinPin 服务端验证令牌。[Cloudflare 按路径配置 Browser Integrity Check](https://developers.cloudflare.com/waf/tools/browser-integrity-check/#disable-selectively)
 
 发布客户端使用 `Authorization: Bearer <token>` 访问管理接口。钱包挑战和验签接口用于取得客户会话令牌。KinPin 网页支持 Google 和 GitHub 登录，使用浏览器会话。公开评论读写接口接受匿名请求。JSON 请求使用 `Content-Type: application/json`，响应使用 UTF-8。
 
@@ -109,11 +109,11 @@ Content-Type: application/json
 
 ### 客户自助登记
 
-自助开通默认开启。客户在开通页用钱包或社交账号登录，在名额内提交站点标识和发布来源。开通页会使用浏览器生成的安全随机数创建站点令牌。其他客户端也可自行生成令牌并提交。[打开开通页](https://pin.ethna.me/activate)
+自助开通默认开启。客户在开通页用钱包或社交账号登录，在名额内提交站点标识和发布来源。开通页会使用浏览器生成的安全随机数创建站点令牌。其他客户端也可自行生成令牌并提交。[打开开通页](https://kinpin.eachroot.com/activate)
 
 ```http
 POST /api/v1/sites HTTP/1.1
-Host: pin.ethna.me
+Host: kinpin.eachroot.com
 Authorization: Bearer <钱包会话令牌>
 Content-Type: application/json
 
@@ -293,7 +293,7 @@ Content-Type: application/json
 
 ```http
 PUT /api/v1/sites/example/settings HTTP/1.1
-Host: pin.ethna.me
+Host: kinpin.eachroot.com
 Authorization: Bearer <token>
 Content-Type: application/json
 
@@ -321,7 +321,7 @@ $bytes = New-Object byte[] 32
 $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
 try { $rng.GetBytes($bytes) } finally { $rng.Dispose() }
 $siteToken = 'kp_' + [Convert]::ToBase64String($bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_')
-$accessUri = 'https://pin.ethna.me/api/v1/sites/example/access'
+$accessUri = 'https://kinpin.eachroot.com/api/v1/sites/example/access'
 Invoke-RestMethod -Method Put -Uri $accessUri -Headers @{ Authorization = "Bearer $adminToken" } `
     -ContentType 'application/json' -Body (@{ token = $siteToken } | ConvertTo-Json -Compress)
 ```
