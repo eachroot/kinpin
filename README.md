@@ -6,6 +6,12 @@ KinPin 是 [EachRoot（森邻）](https://github.com/eachroot) 旗下可自托�
 
 [KinPin 产品官网](https://kinpin.eachroot.org/) 只提供公开介绍。当前请在 [pin.ethna.me](https://pin.ethna.me/activate) 开通站点，进入[工作台](https://pin.ethna.me/console) 管理。`kinpin.eachroot.com` 正在验证登录、控制台和管理 API。切换前请保留原地址。托管站点和快照沿用 `ethna.me`。
 
+### 分阶段迁移管理域名
+
+可选变量 `KINPIN_MANAGEMENT_ORIGIN` 接受一个附加的 HTTPS 管理地址，例如 `https://kinpin.eachroot.com`。原地址和新地址均需使用标准 HTTPS 端口。反向代理必须保留原始 Host。先在 Google 和 GitHub 添加新回调，保留原回调，验证两边的登录后再调整产品入口。默认留空，仅使用原管理主机。
+
+两个入口由同一个进程处理，共用站点数据库、站点令牌、服务商配置和登录限流。新域名需要重新登录，原域名签发的激活码应在原域名使用。托管地址、Telegram Webhook 和 IPFS 直连仍使用原配置。请勿为同一数据库启动第二个进程，也勿在旧管理入口仍在使用时将其改为仅提供 WebSocket 的主机。
+
 ### 独立的 IPFS 直连地址
 
 默认留空 `KINPIN_SWARM_HOST`，继续在管理主机的根路径接收 WebSocket 升级。需要分开部署时，启用 `KINPIN_SWARM_WEBSOCKET=true`，并把 `KINPIN_SWARM_HOST` 设为独立的 DNS 主机名。反向代理应保留 Host 和 WebSocket 升级头。独立主机只处理根路径的 WebSocket 连接，管理请求返回 404。使用自建服务时，请先确认客户端支持单独指定直连主机。

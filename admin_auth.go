@@ -34,8 +34,12 @@ type adminAuth struct {
 	usernameHash [32]byte
 	passwordHash [32]byte
 	configured   bool
-	mu           sync.Mutex
 	sessions     map[string]adminSession
+	*adminThrottle
+}
+
+type adminThrottle struct {
+	mu           sync.Mutex
 	failures     int
 	blockedUntil time.Time
 }
@@ -46,11 +50,12 @@ func newAdminAuth(cfg config) *adminAuth {
 		username = "admin"
 	}
 	return &adminAuth{
-		username:     username,
-		usernameHash: sha256.Sum256([]byte(username)),
-		passwordHash: sha256.Sum256([]byte(cfg.adminPassword)),
-		configured:   cfg.adminPassword != "",
-		sessions:     make(map[string]adminSession),
+		adminThrottle: new(adminThrottle),
+		username:      username,
+		usernameHash:  sha256.Sum256([]byte(username)),
+		passwordHash:  sha256.Sum256([]byte(cfg.adminPassword)),
+		configured:    cfg.adminPassword != "",
+		sessions:      make(map[string]adminSession),
 	}
 }
 
