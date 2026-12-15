@@ -43,9 +43,77 @@ func TestPublicSite(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, m := range asset.FindAllStringSubmatch(string(data), -1) {
-			if stat, err := os.Stat(filepath.Join(out, m[1])); err != nil || !stat.Mode().IsRegular() {
+			target := filepath.Join(out, m[1])
+			if strings.HasSuffix(m[1], "/") {
+				target = filepath.Join(target, "index.html")
+			}
+			if stat, err := os.Stat(target); err != nil || !stat.Mode().IsRegular() {
 				t.Errorf("%s has a broken reference %s", name, m[1])
 			}
+		}
+	}
+}
+
+func TestLocales(t *testing.T) {
+	out := t.TempDir()
+	if err := build(os.DirFS("../../settings"), out); err != nil {
+		t.Fatal(err)
+	}
+	for _, lang := range []string{"en", "zh-CN"} {
+		dir, prefix, alt := "", "./", "./zh/"
+		if lang == "zh-CN" {
+			dir, prefix, alt = "zh/", "../", "../"
+		}
+		html, err := os.ReadFile(filepath.Join(out, dir, "index.html"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		js, err := os.ReadFile(filepath.Join(out, dir, "home.js"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if lang == "en" && (untranslated.Match(js) || !strings.Contains(string(html), "IPFS site pinning")) {
+			t.Error("incomplete English version")
+		}
+		if lang == "zh-CN" && !strings.Contains(string(html), "IPFS 站点固定") {
+			t.Error("missing Chinese page")
+		}
+		for _, part := range []string{
+			`<html lang="` + lang + `"`, `rel="canonical" href="` + site + dir + `"`,
+			`class="site-language" href="` + alt + `"`, prefix + "home.css",
+			"https://eachroot.org/" + dir, "https://kinpage.eachroot.org/" + dir,
+			"https://kinlink.eachroot.org/" + dir, "https://kintalk.eachroot.org/" + dir,
+			service + "/console", service + "/settings", service + "/activate",
+		} {
+			if !strings.Contains(string(html), part) {
+				t.Errorf("%s missing %q", lang, part)
+			}
+		}
+		if !strings.Contains(string(js), prefix+"assets/icons/copied.svg") {
+			t.Fatalf("wrong demo icons in %s", lang)
+		}
+		if strings.Contains(string(html), "<form") || strings.Contains(string(html), `src="/`) {
+			t.Fatalf("unexpected service markup in %s", lang)
+		}
+		re := regexp.MustCompile(`["'](\.\.?/[^"'#?]+)`)
+		for _, m := range re.FindAllStringSubmatch(string(html)+string(js), -1) {
+			if _, err := os.Stat(filepath.Join(out, dir, m[1])); err != nil {
+				t.Errorf("%s link %q: %v", lang, m[1], err)
+			}
+		}
+	}
+}
+
+func TestFAQTranslationAcrossCheckouts(t *testing.T) {
+	en, err := englishReplacer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, newline := range []string{"\n", "\r\n"} {
+		sentence := "工作台显示本次发布已核验后，读者就能从 KinPin" + newline +
+			"                的在线节点读取文章和站内图片。外链图片仍由原网站提供。每次发布后，请让源节点在线到核验完成。"
+		if got := en.Replace(normalizeNewlines(sentence)); !strings.HasPrefix(got, "Yes, once KinPin") || untranslated.MatchString(got) {
+			t.Fatalf("missing translation with %q", newline)
 		}
 	}
 }
