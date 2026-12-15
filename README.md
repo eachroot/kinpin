@@ -4,7 +4,7 @@ KinPin 是 [EachRoot（森邻）](https://github.com/eachroot) 旗下可自托�
 
 站点可以来自 [KinPage](https://github.com/eachroot/kinpage) 或其他 IPFS 发布工具。客户用以太坊钱包、Google 或 GitHub 登录后可自行登记站点并领取站点令牌。发布客户端可接入 [KinPin API](API.md)。
 
-[KinPin 产品官网](https://kinpin.eachroot.org/) 只提供公开介绍。当前请在 [pin.ethna.me](https://pin.ethna.me/activate) 开通站点，进入[工作台](https://pin.ethna.me/console) 管理。`kinpin.eachroot.com` 正在验证登录、控制台和管理 API。切换前请保留原地址。托管站点和快照沿用 `ethna.me`。
+[KinPin 官网](https://kinpin.eachroot.org/) 提供产品介绍和部署文档。请在 [kinpin.eachroot.com](https://kinpin.eachroot.com/activate) 开通站点，登录[工作台](https://kinpin.eachroot.com/console) 管理。客户端使用 `https://kinpin.eachroot.com` 作为 API 地址。已有客户端可沿用 `pin.ethna.me`。IPFS 直连、托管地址和快照继续使用 `ethna.me`。
 
 ### 分阶段迁移管理域名
 
@@ -16,11 +16,7 @@ KinPin 是 [EachRoot（森邻）](https://github.com/eachroot) 旗下可自托�
 
 默认留空 `KINPIN_SWARM_HOST`，继续在管理主机的根路径接收 WebSocket 升级。需要分开部署时，启用 `KINPIN_SWARM_WEBSOCKET=true`，并把 `KINPIN_SWARM_HOST` 设为独立的 DNS 主机名。反向代理应保留 Host 和 WebSocket 升级头。独立主机只处理根路径的 WebSocket 连接，管理请求返回 404。使用自建服务时，请先确认客户端支持单独指定直连主机。
 
-官方服务切换前需要验证以下各项。
-
-1. 保留原回调，在提供方登记并验证 `https://kinpin.eachroot.com/auth/social/google/callback` 和 `https://kinpin.eachroot.com/auth/social/github/callback`。确认会话、钱包签名、站点令牌和 Telegram 回调可用。
-2. 单独验证新管理主机与 `KINPIN_SWARM_HOST=pin.ethna.me`。为站点和快照保留 `KINPAGE_HOSTING_PUBLIC_HOST_SUFFIX=--pin.ethna.me`。在旧控制台仍提供服务时，勿将原主机设置为仅允许 IPFS 直连。
-3. 核对站点根 CID、历史快照和已启用的 ENS 网关，确认旧客户端兼容方案后再切换默认值。
+官方部署保留 `pin.ethna.me` 的管理和直连能力，另以 `KINPIN_MANAGEMENT_ORIGIN=https://kinpin.eachroot.com` 提供新入口。此时请留空 `KINPIN_SWARM_HOST`，保持 `KINPAGE_HOSTING_PUBLIC_HOST_SUFFIX=--pin.ethna.me`。Google 和 GitHub 在新域名的回调地址分别为 `https://kinpin.eachroot.com/auth/social/google/callback` 和 `https://kinpin.eachroot.com/auth/social/github/callback`，旧回调继续保留。
 
 产品官网复用服务的首页模板。在仓库根目录运行 `go run ./cmd/kinpin-site -out ./site-preview` 可生成静态预览。输出目录需为空。GitHub Pages 从 `main` 发布公开页面和资源，登录、站点设置、管理 API 和用户数据留在服务端。
 
@@ -89,7 +85,7 @@ KINPIN_BRAND_ICON_FILE=/brand/favicon.png
 
 ### 网页开通
 
-1. 从开通页用钱包签名或已启用的社交账号登录。自助开通默认开启，每个账号默认有 1 个站点名额。[KinPin 开通页](https://pin.ethna.me/activate)
+1. 从开通页用钱包签名或已启用的社交账号登录。自助开通默认开启，每个账号默认有 1 个站点名额。[KinPin 开通页](https://kinpin.eachroot.com/activate)
 2. 填入站点标识和已发布的 ENS 或 IPNS 名称。登记后从站点详情复制站点令牌供发布客户端使用。
 3. 以后用登记时的账号登录，即可查看和管理站点。符合条件的单级 `.eth` 来源可以按需启用公共网关。原生 IPNS 来源可以使用 KinPin 的托管和快照网址。
 
@@ -224,7 +220,7 @@ curl -fsS -H 'Host: pin.ethna.me' http://127.0.0.1:8790/healthz
 ### 在原来的公共网关地址打开托管站点
 
 1. 登记来源时选用对应的 ENS 名称，例如 `example.eth`。
-2. 用站点令牌打开 [KinPin 站点设置](https://pin.ethna.me/settings)。勾选「通过公共网关提供已核验版本」并保存。
+2. 用站点令牌打开 [KinPin 站点设置](https://kinpin.eachroot.com/settings)。勾选「通过公共网关提供已核验版本」并保存。
 3. 确认当前发布的版本已核验，再用原地址打开首页和站内资源。例如 `https://example.gateway.example/` 响应中的 `X-Kinpin-Snapshot` 标明本次读取的快照。
 
 控制台为有公共网关的站点显示 ENS 名称。打开或复制站点网址时使用公共网关地址，历史快照各自提供固定版本的链接。

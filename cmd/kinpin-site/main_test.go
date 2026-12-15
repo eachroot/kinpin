@@ -26,12 +26,12 @@ func TestPublicSite(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"KinPin", "https://kinpin.eachroot.org/", "https://github.com/eachroot/kinpin", service + "/console", service + "/activate", service + "/settings", service + "/healthz"} {
+	for _, want := range []string{"KinPin", "https://kinpin.eachroot.org/", "https://github.com/eachroot/kinpin", "https://kinpin.eachroot.com/console", service + "/activate", service + "/settings", service + "/healthz"} {
 		if !strings.Contains(string(html), want) {
 			t.Errorf("missing %q", want)
 		}
 	}
-	for _, bad := range []string{"{{", "#ZgotmplZ", "kinpin.eachroot.com", "github.com/puremixlab/", "Kinpage", "<form", `href="/`, `src="/`, `poster="/`} {
+	for _, bad := range []string{"{{", "#ZgotmplZ", "https://pin.ethna.me/", "github.com/puremixlab/", "Kinpage", "<form", `href="/`, `src="/`, `poster="/`} {
 		if strings.Contains(string(html), bad) {
 			t.Errorf("unexpected content %q", bad)
 		}
