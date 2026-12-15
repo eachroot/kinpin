@@ -20,6 +20,10 @@ var translations []byte
 //go:embed public.css
 var publicStyles []byte
 
+func normalizeNewlines(s string) string {
+	return strings.ReplaceAll(s, "\r\n", "\n")
+}
+
 func englishReplacer() (*strings.Replacer, error) {
 	var entries map[string]string
 	if err := json.Unmarshal(translations, &entries); err != nil {
@@ -73,7 +77,7 @@ func writePages(src fs.FS, out, html string) error {
 
 	for _, language := range []string{"en", "zh-CN"} {
 		dir, assets, suffix := out, "./", ""
-		page, js := html, string(script)
+		page, js := normalizeNewlines(html), normalizeNewlines(string(script))
 		lang := `<a class="site-language" href="./zh/" hreflang="zh-CN" lang="zh-CN">中文</a>`
 		if language == "zh-CN" {
 			dir, assets, suffix = filepath.Join(out, "zh"), "../", "zh/"

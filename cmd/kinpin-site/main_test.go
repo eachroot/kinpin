@@ -103,3 +103,17 @@ func TestLocales(t *testing.T) {
 		}
 	}
 }
+
+func TestFAQTranslationAcrossCheckouts(t *testing.T) {
+	en, err := englishReplacer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, newline := range []string{"\n", "\r\n"} {
+		sentence := "工作台显示本次发布已核验后，读者就能从 KinPin" + newline +
+			"                的在线节点读取文章和站内图片。外链图片仍由原网站提供。每次发布后，请让源节点在线到核验完成。"
+		if got := en.Replace(normalizeNewlines(sentence)); !strings.HasPrefix(got, "Yes, once KinPin") || untranslated.MatchString(got) {
+			t.Fatalf("missing translation with %q", newline)
+		}
+	}
+}
