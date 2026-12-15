@@ -13,7 +13,7 @@ import (
 	"strings"
 )
 
-const service = "https://pin.ethna.me"
+const service = "https://kinpin.eachroot.com"
 
 func main() {
 	out := flag.String("out", "", "empty destination directory")
