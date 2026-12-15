@@ -35,7 +35,7 @@ type hostingHandler struct {
 	adminAuth      *adminAuth
 	brand          *brandState
 	telegram       *telegramReview
-	siteLifecycle  sync.RWMutex
+	siteLifecycle  *sync.RWMutex
 }
 
 type snapshotView struct {
@@ -111,11 +111,12 @@ func newHandler(cfg config, store *siteStore, tracker *tracker, transport http.R
 	s := &hostingHandler{
 		cfg: cfg, store: store, tracker: tracker,
 		admin: http.NewServeMux(), gateway: newGatewayProxy(cfg, transport),
-		walletProofs: newWalletProofs(),
-		social:       newSocialAuth(cfg),
-		adminAuth:    newAdminAuth(cfg),
-		brand:        brand,
-		telegram:     newTelegramReview(cfg, store),
+		siteLifecycle: new(sync.RWMutex),
+		walletProofs:  newWalletProofs(),
+		social:        newSocialAuth(cfg),
+		adminAuth:     newAdminAuth(cfg),
+		brand:         brand,
+		telegram:      newTelegramReview(cfg, store),
 	}
 	s.admin.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
