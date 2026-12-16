@@ -8,8 +8,18 @@ services:
         aliases: [kinpin-hosting]
   hosting:
     environment:
-      KINPAGE_HOSTING_ENS_GATEWAY_DOMAIN: ${KINPAGE_HOSTING_ENS_GATEWAY_DOMAIN:-ethna.me}
+      KINPIN_REQUIRE_EXISTING: ${KINPIN_REQUIRE_EXISTING:-sqlite}
+      KINPIN_ENS_GATEWAY_DOMAIN: ${KINPIN_ENS_GATEWAY_DOMAIN:-ethna.me}
       KINPIN_SWARM_WEBSOCKET: "true"
+
+# Existing deployments must never create fresh volumes after a project rename.
+volumes:
+  kubo-data:
+    external: true
+    name: ${KINPIN_KUBO_VOLUME:?Select the existing Kubo volume}
+  hosting-state:
+    external: true
+    name: ${KINPIN_STATE_VOLUME:?Select the existing hosting-state volume}
 
 networks:
   proxy:

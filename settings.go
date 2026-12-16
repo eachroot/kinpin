@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"embed"
+	"encoding/json"
 	"html/template"
 	"io"
 	"io/fs"
@@ -11,6 +12,7 @@ import (
 	"net/http"
 	"os"
 	"path"
+	"sort"
 	"strings"
 )
 
@@ -19,29 +21,29 @@ import (
 var settingsAssets embed.FS
 
 var managementAssets = map[string]struct{ file, mediaType string }{
-	"/":                 {"home.html", "text/html"},
-	"/sites":            {"home.html", "text/html"},
-	"/sites/":           {"home.html", "text/html"},
-	"/activate":         {"index.html", "text/html"},
-	"/admin":            {"index.html", "text/html"},
-	"/console":          {"index.html", "text/html"},
-	"/console/sites":    {"index.html", "text/html"},
-	"/console/comments": {"index.html", "text/html"},
-	"/console/access":   {"index.html", "text/html"},
-	"/settings":         {"index.html", "text/html"},
-	"/home.css":         {"home.css", "text/css"},
-	"/home.js":          {"home.js", "text/javascript"},
-	"/settings.css":     {"settings.css", "text/css"},
-	"/console.css":      {"console.css", "text/css"},
-	"/settings.js":      {"settings.js", "text/javascript"},
-	"/console.js":       {"console.js", "text/javascript"},
-	"/site.js":          {"site.js", "text/javascript"},
-	"/brand.js":         {"brand.js", "text/javascript"},
-	"/social-admin.js":  {"social-admin.js", "text/javascript"},
-	"/comments-page.js": {"comments-page.js", "text/javascript"},
-	"/account.js":       {"account.js", "text/javascript"},
-	"/form-kit.js":      {"form-kit.js", "text/javascript"},
-	"/quota-kit.js":     {"quota-kit.js", "text/javascript"},
+	"/":                    {"home.html", "text/html"},
+	"/sites":               {"home.html", "text/html"},
+	"/sites/":              {"home.html", "text/html"},
+	"/activate":            {"index.html", "text/html"},
+	"/admin":               {"index.html", "text/html"},
+	"/console":             {"index.html", "text/html"},
+	"/console/sites":       {"index.html", "text/html"},
+	"/console/comments":    {"index.html", "text/html"},
+	"/console/access":      {"index.html", "text/html"},
+	"/settings":            {"index.html", "text/html"},
+	"/home.css":            {"home.css", "text/css"},
+	"/home.js":             {"home.js", "text/javascript"},
+	"/settings.css":        {"settings.css", "text/css"},
+	"/console.css":         {"console.css", "text/css"},
+	"/settings.js":         {"settings.js", "text/javascript"},
+	"/console.js":          {"console.js", "text/javascript"},
+	"/site.js":             {"site.js", "text/javascript"},
+	"/brand.js":            {"brand.js", "text/javascript"},
+	"/social-admin.js":     {"social-admin.js", "text/javascript"},
+	"/comments-page.js":    {"comments-page.js", "text/javascript"},
+	"/account.js":          {"account.js", "text/javascript"},
+	"/form-kit.js":         {"form-kit.js", "text/javascript"},
+	"/quota-kit.js":        {"quota-kit.js", "text/javascript"},
 	"/admin-activation.js": {"admin-activation.js", "text/javascript"},
 }
 
@@ -72,6 +74,54 @@ func parseSettingsHTML(assets fs.FS, filename string) (*template.Template, error
 	return template.ParseFS(assets, "settings/"+filename, "settings/brand.html")
 }
 
+// Translate only static, trusted source strings before Go templates render.
+// Brand names, tokens, site data and reader comments never pass through this catalog.
+//
+//go:embed settings/console.en.json
+var englishConsoleCatalog []byte
+
+var consoleEnglish = func() *strings.Replacer {
+	var labels map[string]string
+	if err := json.Unmarshal(englishConsoleCatalog, &labels); err != nil {
+		panic(err)
+	}
+	keys := make([]string, 0, len(labels))
+	for key := range labels {
+		keys = append(keys, key)
+	}
+	sort.Slice(keys, func(i, j int) bool {
+		if len(keys[i]) == len(keys[j]) {
+			return keys[i] < keys[j]
+		}
+		return len(keys[i]) > len(keys[j])
+	})
+	pairs := make([]string, 0, len(keys)*2)
+	for _, key := range keys {
+		pairs = append(pairs, key, labels[key])
+	}
+	return strings.NewReplacer(pairs...)
+}()
+
+func englishConsole(r *http.Request) bool {
+	if lang, err := r.Cookie("kinpin_lang"); err == nil && (lang.Value == "en" || lang.Value == "zh") {
+		return lang.Value == "en"
+	}
+	pref := strings.ToLower(strings.TrimSpace(r.Header.Get("Accept-Language")))
+	return pref != "" && !strings.HasPrefix(pref, "zh")
+}
+
+func englishIndex(assets fs.FS) (*template.Template, error) {
+	data, err := fs.ReadFile(assets, "settings/index.html")
+	if err != nil {
+		return nil, err
+	}
+	page, err := template.New("index.html").Parse(consoleEnglish.Replace(string(data)))
+	if err != nil {
+		return nil, err
+	}
+	return page.ParseFS(assets, "settings/brand.html")
+}
+
 func (s *hostingHandler) registerSettingsPage() {
 	assets := fs.FS(settingsAssets)
 	reload := false
@@ -93,6 +143,7 @@ func (s *hostingHandler) registerSettingsPage() {
 			pages[filename] = page
 		}
 	}
+	enPage, enErr := englishIndex(assets)
 	for path, asset := range managementAssets {
 		pattern := "GET " + path
 		if strings.HasSuffix(path, "/") {
@@ -100,10 +151,27 @@ func (s *hostingHandler) registerSettingsPage() {
 		}
 		s.admin.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
 			var content []byte
+			localized := asset.file == "index.html" || (asset.mediaType == "text/javascript" && asset.file != "home.js")
+			english := localized && englishConsole(r)
+			if localized {
+				w.Header().Add("Vary", "Accept-Language")
+				w.Header().Add("Vary", "Cookie")
+				w.Header().Set("Cache-Control", "private, no-store")
+				language := "zh-CN"
+				if english {
+					language = "en-US"
+				}
+				w.Header().Set("Content-Language", language)
+			}
 			if asset.mediaType == "text/html" {
 				page := pages[asset.file]
 				var err error
-				if reload {
+				if english {
+					page, err = enPage, enErr
+					if reload {
+						page, err = englishIndex(assets)
+					}
+				} else if reload {
 					page, err = parseSettingsHTML(assets, asset.file)
 				}
 				var out bytes.Buffer
@@ -123,6 +191,9 @@ func (s *hostingHandler) registerSettingsPage() {
 					http.NotFound(w, r)
 					return
 				}
+			}
+			if english && asset.mediaType == "text/javascript" {
+				content = []byte(consoleEnglish.Replace(string(content)))
 			}
 			mediaType := asset.mediaType
 			if strings.HasPrefix(mediaType, "text/") {

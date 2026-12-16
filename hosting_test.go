@@ -268,7 +268,7 @@ func TestScopedGatewaySettingUsesVerifiedSnapshotWhileIPNSIsUnavailable(t *testi
 	tracker.check(context.Background(), entry)
 	for _, requestPath := range []string{"", "assets/cover.png"} {
 		response := do(http.MethodGet, public+requestPath, "", "", http.StatusOK)
-		if response.Header().Get("X-Kinpin-Snapshot") != version.ID || response.Body.String() != version.Path+"/"+requestPath {
+		if response.Header().Get("X-KinPin-Snapshot") != version.ID || response.Body.String() != version.Path+"/"+requestPath {
 			t.Fatalf("unexpected gateway response: %s", response.Body)
 		}
 	}

@@ -179,7 +179,7 @@ func (t *telegramReview) deliver(ctx context.Context, job telegramJob) {
 		if name == "" {
 			name = "读者"
 		}
-		text := fmt.Sprintf("Kinpin 文章留言 · %s\n站点 %s\n文章 %s\n昵称 %s\n\n%s",
+		text := fmt.Sprintf("KinPin 文章留言 · %s\n站点 %s\n文章 %s\n昵称 %s\n\n%s",
 			telegramStatus(comment.Status), job.slug, comment.ArticleID, name, comment.Body)
 		var buttons []telegramButton
 		if comment.Status == commentPending {
@@ -312,7 +312,7 @@ func (t *telegramReview) handleChannelPost(ctx context.Context, bot telegramBot,
 	if err != nil {
 		return err
 	}
-	text := "Kinpin Telegram 审核 · " + slug + "\n请由频道管理员确认绑定此站点。"
+	text := "KinPin Telegram 审核 · " + slug + "\n请由频道管理员确认绑定此站点。"
 	messageID, err := bot.client.post(ctx, post.Chat.ID, 0, text, telegramButton{"确认绑定", telegramBindAction})
 	if telegramPermanent(err) {
 		return t.store.updateTelegramPair(bot.scope, slug, code, 0, 0, "请确认 Bot 是频道管理员并开启发帖权限。", time.Now())
@@ -359,7 +359,7 @@ func (t *telegramReview) confirmChannel(ctx context.Context, bot telegramBot, qu
 	chatID, messageID := query.Message.Chat.ID, query.Message.ID
 	slug, pair := t.store.findTelegramConfirmation(bot.scope, chatID, messageID, time.Now())
 	if slug == "" {
-		bot.client.answer(ctx, query.ID, "确认已过期或已处理，请查看 Kinpin 设置。", true)
+		bot.client.answer(ctx, query.ID, "确认已过期或已处理，请查看 KinPin 设置。", true)
 		return nil
 	}
 	chat, err := bot.client.moderationChannel(ctx, chatID, pair.TargetChatID != 0)
@@ -382,14 +382,14 @@ func (t *telegramReview) confirmChannel(ctx context.Context, bot telegramBot, qu
 	}
 	err = t.store.confirmTelegramPair(bot.scope, slug, pair.Code, chat.Title, chatID, messageID, query.From.ID, time.Now())
 	if errors.Is(err, errTelegramMessage) {
-		bot.client.answer(ctx, query.ID, "确认已过期或已处理，请查看 Kinpin 设置。", true)
+		bot.client.answer(ctx, query.ID, "确认已过期或已处理，请查看 KinPin 设置。", true)
 		return nil
 	}
 	if err != nil {
 		return err
 	}
 	bot.client.answer(ctx, query.ID, "已绑定站点", false)
-	if _, err := bot.client.post(ctx, chatID, messageID, "Kinpin Telegram 审核已绑定 · "+slug); err != nil {
+	if _, err := bot.client.post(ctx, chatID, messageID, "KinPin Telegram 审核已绑定 · "+slug); err != nil {
 		log.Printf("edit Telegram binding confirmation for %s: %v", slug, err)
 	}
 	return nil

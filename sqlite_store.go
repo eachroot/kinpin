@@ -163,7 +163,7 @@ func importLegacySiteDB(tx *sql.Tx, legacyFile string) error {
 		return err
 	}
 	if hasSchema {
-		return errors.New("existing SQLite database is not a Kinpin site database")
+		return errors.New("existing SQLite database is not a KinPin site database")
 	}
 	sites, err := readLegacySites(legacyFile)
 	if err != nil {

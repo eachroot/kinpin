@@ -103,7 +103,7 @@ func TestAccountOAuthLinkRequiresConsentAndKeepsSiteGrantsAfterUnlink(t *testing
 		request := httptest.NewRequest(http.MethodGet, socialTestOrigin+"/api/v1/auth/session", nil)
 		request.AddCookie(returnCookie)
 		if includeHeader {
-			request.Header.Set("X-Kinpin-Wallet-Return", "1")
+			request.Header.Set("X-KinPin-Wallet-Return", "1")
 		}
 		response := httptest.NewRecorder()
 		h.ServeHTTP(response, request)

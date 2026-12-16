@@ -1,0 +1,47 @@
+# Overlay for existing installations. Validate both mounts before Kubo can
+# initialize a fresh repository or the server can create an empty database.
+services:
+  check-volumes:
+    image: ipfs/kubo@sha256:31b965f24ee47e3cb3832a5e3973f5102dd643932a9621a8c2fd7dbe5a0a799b
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        case "$$LEGACY" in *x*) echo "Rename all KINPAGE_HOSTING_* settings" >&2; exit 1 ;; esac
+        gosu ipfs sh -ec 'test -r /repo/config && test -s /repo/config && test -r /repo/version && test -s /repo/version && test -d /repo/datastore && test -x /repo/datastore' || {
+          echo "Missing existing Kubo repository or unreadable by ipfs" >&2; exit 1;
+        }
+        case "$$MODE" in
+          sqlite) gosu 65532:65532 sh -ec 'test -r /state/sites.sqlite && test -s /state/sites.sqlite' || { echo "Missing SQLite state or unreadable by KinPin" >&2; exit 1; } ;;
+          json) gosu 65532:65532 sh -ec 'test -r /state/sites.json && test -s /state/sites.json && test ! -e /state/sites.sqlite' || { echo "Expected readable JSON-only state" >&2; exit 1; } ;;
+          *) echo "Unknown storage format" >&2; exit 1 ;;
+        esac
+    environment:
+      MODE: ${KINPIN_REQUIRE_EXISTING:-sqlite}
+      LEGACY: >-
+        ${KINPAGE_HOSTING_TOKEN:+x}${KINPAGE_HOSTING_BASE_URL:+x}${KINPAGE_HOSTING_PUBLIC_HOST_SUFFIX:+x}
+        ${KINPAGE_HOSTING_ENS_GATEWAY_DOMAIN:+x}${KINPAGE_HOSTING_PORT:+x}${KINPAGE_HOSTING_CHECK_INTERVAL:+x}
+        ${KINPAGE_HOSTING_SYNC_TIMEOUT:+x}${KINPAGE_HOSTING_ENS_DOH:+x}${KINPAGE_HOSTING_STATE_FILE:+x}
+        ${KINPAGE_HOSTING_LISTEN:+x}${KINPAGE_HOSTING_KUBO_RPC:+x}${KINPAGE_HOSTING_KUBO_GATEWAY:+x}${KINPAGE_HOSTING_KUBO_GATEWAY_HOST:+x}
+    volumes:
+      - kubo-data:/repo:ro
+      - hosting-state:/state:ro
+    network_mode: none
+    read_only: true
+    user: "0:0"
+    cap_drop: [ALL]
+    cap_add: [SETGID, SETUID]
+    security_opt: [no-new-privileges:true]
+  kubo:
+    depends_on:
+      check-volumes:
+        condition: service_completed_successfully
+  hosting:
+    environment:
+      KINPIN_REQUIRE_EXISTING: ${KINPIN_REQUIRE_EXISTING:-sqlite}
+volumes:
+  kubo-data:
+    name: ${KINPIN_KUBO_VOLUME:?Select the existing Kubo volume}
+    external: true
+  hosting-state:
+    name: ${KINPIN_STATE_VOLUME:?Select the existing hosting-state volume}
+    external: true

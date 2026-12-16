@@ -1,5 +1,8 @@
 import { showStatus, siteDisplayName } from './site.js';
 
+// For static sites. KinPage publishes a local copy.
+export const kinTalkSnippet = '<script src="https://cdn.eachroot.com/kintalk/v1/comments.js" defer></script>';
+
 const commentStates = {
   pending: '待审核',
   approved: '已公开',
@@ -8,7 +11,7 @@ const commentStates = {
 
 const dateFormat = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium', timeStyle: 'short' });
 
-export function setupCommentsPage({ api, message, flashCopied, onSiteUpdate, siteHref }) {
+export function setupCommentsPage({ api, message, flashCopied, siteHref }) {
   const byId = id => document.getElementById(id);
   const siteFilter = byId('comments-site-filter');
   const searchInput = byId('comments-search');
@@ -29,10 +32,6 @@ export function setupCommentsPage({ api, message, flashCopied, onSiteUpdate, sit
   let busy = false;
   let searchTimer = 0;
 
-  function embedSnippet(site) {
-    return '<script defer src="' + window.location.origin + '/comments.js" data-slug="' + site.slug
-      + '" data-site="' + site.source + '"></script>';
-  }
 
   function updateNavBadge(totalPending) {
     if (!navBadge) return;
@@ -78,13 +77,8 @@ export function setupCommentsPage({ api, message, flashCopied, onSiteUpdate, sit
   }
 
   function renderEmbedBox() {
-    const selected = entries.find(entry => entry.slug === siteFilter.value);
-    if (!selected || !selected.commentsEnabled) {
-      embedBox.hidden = true;
-      return;
-    }
-    embedTitle.textContent = `${siteDisplayName(selected)} 评论嵌入代码`;
-    embedCode.value = embedSnippet(selected);
+    embedTitle.textContent = 'KinTalk · 网页评论';
+    embedCode.value = kinTalkSnippet;
     embedBox.hidden = false;
   }
 
@@ -113,9 +107,7 @@ export function setupCommentsPage({ api, message, flashCopied, onSiteUpdate, sit
       const sub = document.createElement('span');
       sub.className = 'hint';
       const pending = entry.commentCounts?.pending ?? 0;
-      sub.textContent = entry.commentsEnabled
-        ? (pending > 0 ? `已开放 · ${pending} 条待审核` : '已开放评论')
-        : '未开放评论';
+      sub.textContent = pending > 0 ? pending + ' 条待审核' : '历史留言';
 
       info.append(title, sub);
 
@@ -125,36 +117,13 @@ export function setupCommentsPage({ api, message, flashCopied, onSiteUpdate, sit
         row.dataset.selected = 'true';
       }
 
-      const toggle = document.createElement('button');
-      toggle.type = 'button';
-      toggle.className = 'secondary compact';
-      toggle.textContent = entry.commentsEnabled ? '关闭' : '开启';
-      toggle.addEventListener('click', async () => {
-        toggle.disabled = true;
-        try {
-          const { payload: updated } = await api('/api/v1/sites/' + encodeURIComponent(entry.slug) + '/comments/settings', {
-            method: 'PUT',
-            data: { enabled: !entry.commentsEnabled },
-          });
-          onSiteUpdate(updated);
-          entries = entries.map(item => (item.slug === updated.slug ? updated : item));
-          renderSiteSwitches();
-          renderEmbedBox();
-          message(feedback, `已${updated.commentsEnabled ? '开启' : '关闭'} ${siteDisplayName(updated)} 的文章评论。`);
-        } catch (error) {
-          message(feedback, error.message, true);
-        } finally {
-          toggle.disabled = false;
-        }
-      });
-
       const detailLink = document.createElement('a');
       detailLink.href = siteHref(entry.slug);
       detailLink.dataset.consoleLink = '';
       detailLink.className = 'comments-site-detail-link';
       detailLink.textContent = '配置';
 
-      controls.append(toggle, detailLink);
+      controls.append(detailLink);
       row.append(info, controls);
       return row;
     }));

@@ -62,7 +62,7 @@ func socialRequest(t *testing.T, h http.Handler, input socialTestRequest) *httpt
 		r.Header.Set("Authorization", "Bearer "+input.token)
 	}
 	if input.ref != "" {
-		r.Header.Set("X-Kinpin-Session", input.ref)
+		r.Header.Set("X-KinPin-Session", input.ref)
 	}
 	if input.cookie != nil {
 		r.AddCookie(input.cookie)

@@ -30,6 +30,10 @@ func TestPublicLandingAndWorkbenchRoutes(t *testing.T) {
 			!strings.Contains(res.Body.String(), `href="/console"`) {
 			t.Errorf("%s should serve the landing page with same-origin entry points, got %d", path, res.Code)
 		}
+		if !strings.Contains(res.Body.String(), `<title>KinPin（邻存） · IPFS 站点固定</title>`) ||
+			!strings.Contains(res.Body.String(), "EachRoot（森邻）") || !strings.Contains(res.Body.String(), "KinPage") {
+			t.Errorf("%s should use the KinPin and KinPage names", path)
+		}
 		policy := res.Header().Get("Content-Security-Policy")
 		for _, directive := range []string{"img-src 'self'", "font-src 'self'", "media-src 'self'"} {
 			if !strings.Contains(policy, directive) {
@@ -42,6 +46,9 @@ func TestPublicLandingAndWorkbenchRoutes(t *testing.T) {
 		body := res.Body.String()
 		if res.Code != http.StatusOK || !strings.Contains(body, `src="/settings.js"`) {
 			t.Errorf("%s should open the workbench shell, got %d", path, res.Code)
+		}
+		if !strings.Contains(body, `data-service-name="KinPin"`) {
+			t.Errorf("%s should use the default KinPin brand", path)
 		}
 		if !strings.Contains(body, `id="login-panel" aria-labelledby="login-title" hidden`) ||
 			!strings.Contains(body, `id="session-loading"`) {
@@ -73,5 +80,40 @@ func TestPublicLandingAndWorkbenchRoutes(t *testing.T) {
 	}
 	if res := get("/api/v1/sites", nil); res.Code != http.StatusUnauthorized {
 		t.Errorf("site management API should require authentication, got %d", res.Code)
+	}
+}
+
+func TestConsoleLocaleAndKinTalkScripts(t *testing.T) {
+	base, _ := url.Parse("https://pin.example")
+	gateway, _ := url.Parse("http://127.0.0.1:8080")
+	handler := newHandler(config{baseURL: base, gatewayURL: gateway}, nil, nil, nil)
+	for _, pref := range []struct{ header, cookie, language, login string }{
+		{"en-US,en;q=0.9", "", "en-US", "Sign in with Google"},
+		{"zh-CN", "", "zh-CN", "使用 Google 登录"},
+		{"en-US", "zh", "zh-CN", "使用 Google 登录"},
+		{"zh", "en", "en-US", "Sign in with Google"},
+	} {
+		for _, path := range []string{"/activate", "/console", "/console/comments", "/settings", "/settings.js", "/comments-page.js", "/site.js"} {
+			req := httptest.NewRequest("GET", base.String()+path, nil)
+			req.Header.Set("Accept-Language", pref.header)
+			if pref.cookie != "" {
+				req.AddCookie(&http.Cookie{Name: "kinpin_lang", Value: pref.cookie})
+			}
+			res := httptest.NewRecorder()
+			handler.ServeHTTP(res, req)
+			body := res.Body.String()
+			if res.Code != 200 || res.Header().Get("Content-Language") != pref.language || !strings.Contains(res.Header().Get("Cache-Control"), "no-store") {
+				t.Fatalf("%s %s returned %d or invalid locale/cache policy", path, pref.language, res.Code)
+			}
+			if !strings.HasSuffix(path, ".js") && (!strings.Contains(body, pref.login) || !strings.Contains(body, "locale-switch")) {
+				t.Fatalf("%s missing localized sign in", path)
+			}
+			if strings.Contains(body, "/comments.js") && !strings.Contains(body, "https://cdn.eachroot.com/kintalk/v1/comments.js") || strings.Contains(body, "data-comment-toggle") || strings.Contains(body, "data-slug=") {
+				t.Fatalf("%s emits retired code", path)
+			}
+			if path == "/comments-page.js" && !strings.Contains(body, "https://cdn.eachroot.com/kintalk/v1/comments.js") {
+				t.Fatal("missing KinTalk snippet")
+			}
+		}
 	}
 }

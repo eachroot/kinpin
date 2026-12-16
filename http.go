@@ -35,7 +35,7 @@ type hostingHandler struct {
 	adminAuth      *adminAuth
 	brand          *brandState
 	telegram       *telegramReview
-	siteLifecycle  sync.RWMutex
+	siteLifecycle  *sync.RWMutex
 }
 
 type snapshotView struct {
@@ -111,11 +111,12 @@ func newHandler(cfg config, store *siteStore, tracker *tracker, transport http.R
 	s := &hostingHandler{
 		cfg: cfg, store: store, tracker: tracker,
 		admin: http.NewServeMux(), gateway: newGatewayProxy(cfg, transport),
-		walletProofs: newWalletProofs(),
-		social:       newSocialAuth(cfg),
-		adminAuth:    newAdminAuth(cfg),
-		brand:        brand,
-		telegram:     newTelegramReview(cfg, store),
+		siteLifecycle: new(sync.RWMutex),
+		walletProofs:  newWalletProofs(),
+		social:        newSocialAuth(cfg),
+		adminAuth:     newAdminAuth(cfg),
+		brand:         brand,
+		telegram:      newTelegramReview(cfg, store),
 	}
 	s.admin.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
@@ -212,10 +213,10 @@ func (s *hostingHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			if access.adminRef != "" || access.socialRef != "" {
 				write := r.Method != http.MethodGet && r.Method != http.MethodHead
 				if write && r.Header.Get("Origin") != s.cfg.baseURL.String() {
-					writeError(w, http.StatusForbidden, "signed-in changes must use the Kinpin origin")
+					writeError(w, http.StatusForbidden, "signed-in changes must use the KinPin origin")
 					return
 				}
-				ref := r.Header.Get("X-Kinpin-Session")
+				ref := r.Header.Get("X-KinPin-Session")
 				switch {
 				case ref != "" && access.adminRef != "" && ref == access.adminRef:
 				case ref != "" && access.socialRef != "" && ref == access.socialRef:
@@ -340,7 +341,7 @@ func (s *hostingHandler) visibleEntries(access siteAccess) []site {
 func (s *hostingHandler) listSites(w http.ResponseWriter, r *http.Request) {
 	access := accessForRequest(r)
 	if access.admin {
-		w.Header().Set("X-Kinpin-Access", "administrator")
+		w.Header().Set("X-KinPin-Access", "administrator")
 	}
 	entries := s.visibleEntries(access)
 	views := make([]siteView, 0, len(entries))

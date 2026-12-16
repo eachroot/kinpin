@@ -92,7 +92,7 @@ func (s *hostingHandler) serveSnapshot(w http.ResponseWriter, r *http.Request, e
 	}
 	w.Header().Del("Cache-Control")
 	w.Header().Del("X-Content-Type-Options")
-	w.Header().Set("X-Kinpin-Snapshot", version.ID)
+	w.Header().Set("X-KinPin-Snapshot", version.ID)
 	s.gateway.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), gatewayRequestKey{}, info)))
 }
 

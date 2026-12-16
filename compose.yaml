@@ -1,4 +1,4 @@
-name: kinpage-hosting
+name: kinpin
 
 services:
   kubo:
@@ -8,12 +8,12 @@ services:
     restart: unless-stopped
     environment:
       IPFS_PROFILE: server
-      KINPAGE_HOSTING_ENS_DOH: ${KINPAGE_HOSTING_ENS_DOH:-https://dns.ethna.me/dns-query}
+      KINPIN_ENS_DOH: ${KINPIN_ENS_DOH:-https://dns.ethna.me/dns-query}
     ports:
-      - "127.0.0.1:${KINPAGE_HOSTING_PORT:-8790}:8790"
+      - "127.0.0.1:${KINPIN_PORT:-8790}:8790"
     volumes:
       - kubo-data:/data/ipfs
-      - ./configure-kubo.sh:/container-init.d/10-kinpage-hosting.sh:ro
+      - ./configure-kubo.sh:/container-init.d/10-kinpin.sh:ro
     read_only: true
     tmpfs:
       - /tmp:size=32m,noexec,nosuid
@@ -41,17 +41,23 @@ services:
         condition: service_healthy
         restart: true
     environment:
-      KINPAGE_HOSTING_LISTEN: 0.0.0.0:8790
-      KINPAGE_HOSTING_BASE_URL: ${KINPAGE_HOSTING_BASE_URL:-http://localhost:8790}
+      KINPIN_LISTEN: 0.0.0.0:8790
+      KINPIN_BASE_URL: ${KINPIN_BASE_URL:-http://localhost:8790}
       KINPIN_SWARM_HOST: ${KINPIN_SWARM_HOST:-}
-      KINPAGE_HOSTING_PUBLIC_HOST_SUFFIX: ${KINPAGE_HOSTING_PUBLIC_HOST_SUFFIX:-}
-      KINPAGE_HOSTING_ENS_GATEWAY_DOMAIN: ${KINPAGE_HOSTING_ENS_GATEWAY_DOMAIN:-}
-      KINPAGE_HOSTING_TOKEN: ${KINPAGE_HOSTING_TOKEN:?Set KINPAGE_HOSTING_TOKEN in .env}
+      KINPIN_PUBLIC_HOST_SUFFIX: ${KINPIN_PUBLIC_HOST_SUFFIX:-}
+      KINPIN_ENS_GATEWAY_DOMAIN: ${KINPIN_ENS_GATEWAY_DOMAIN:-}
+      KINPIN_TOKEN: ${KINPIN_TOKEN:?Set KINPIN_TOKEN in .env}
       KINPIN_ADMIN_USERNAME: ${KINPIN_ADMIN_USERNAME:-admin}
       KINPIN_ADMIN_PASSWORD: ${KINPIN_ADMIN_PASSWORD:-}
-      KINPAGE_HOSTING_STATE_FILE: /state/sites.json
-      KINPAGE_HOSTING_CHECK_INTERVAL: ${KINPAGE_HOSTING_CHECK_INTERVAL:-1m}
-      KINPAGE_HOSTING_SYNC_TIMEOUT: ${KINPAGE_HOSTING_SYNC_TIMEOUT:-3m}
+      KINPIN_STATE_FILE: /state/sites.json
+      # Detect partially renamed .env files without forwarding any old values.
+      KINPIN_LEGACY_CONFIG: >-
+        ${KINPAGE_HOSTING_TOKEN:+x}${KINPAGE_HOSTING_BASE_URL:+x}${KINPAGE_HOSTING_PUBLIC_HOST_SUFFIX:+x}
+        ${KINPAGE_HOSTING_ENS_GATEWAY_DOMAIN:+x}${KINPAGE_HOSTING_PORT:+x}${KINPAGE_HOSTING_CHECK_INTERVAL:+x}
+        ${KINPAGE_HOSTING_SYNC_TIMEOUT:+x}${KINPAGE_HOSTING_ENS_DOH:+x}${KINPAGE_HOSTING_STATE_FILE:+x}
+        ${KINPAGE_HOSTING_LISTEN:+x}${KINPAGE_HOSTING_KUBO_RPC:+x}${KINPAGE_HOSTING_KUBO_GATEWAY:+x}${KINPAGE_HOSTING_KUBO_GATEWAY_HOST:+x}
+      KINPIN_CHECK_INTERVAL: ${KINPIN_CHECK_INTERVAL:-1m}
+      KINPIN_SYNC_TIMEOUT: ${KINPIN_SYNC_TIMEOUT:-3m}
       KINPIN_STORAGE_STAGE_RPC: ${KINPIN_STORAGE_STAGE_RPC:-}
       KINPIN_STORAGE_MAX_REPO_BYTES: ${KINPIN_STORAGE_MAX_REPO_BYTES:-}
       KINPIN_STORAGE_MAX_TRANSFER_BYTES: ${KINPIN_STORAGE_MAX_TRANSFER_BYTES:-67108864}

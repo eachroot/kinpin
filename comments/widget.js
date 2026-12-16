@@ -64,7 +64,7 @@
     const request = { credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', cache: 'no-store' };
     const section = element('section');
     section.setAttribute('aria-label', words.title);
-    section.dataset.kinpageComments = '';
+    section.dataset.kinpinComments = '';
     const root = section.attachShadow({ mode: 'open' });
     const css = element('link');
     css.rel = 'stylesheet';

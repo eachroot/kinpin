@@ -74,7 +74,7 @@ func validSlug(slug string) bool {
 	return len(slug) <= maxSlugLength && labelPattern.MatchString(slug) && !strings.Contains(slug, "--")
 }
 
-// Keep Kinpin route and gateway names available when registering new sites.
+// Keep KinPin route and gateway names available when registering new sites.
 func reservedSiteSlug(slug string) bool {
 	switch slug {
 	case "access", "activate", "activation-codes", "admin", "api", "assets", "auth", "brand",

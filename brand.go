@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	defaultBrandName = "Kinpin"
+	defaultBrandName = "KinPin"
 	maxBrandImage    = 2 << 20
 )
 
@@ -35,6 +35,7 @@ type brandImage struct {
 
 type brandPage struct {
 	Name          string
+	DefaultName   bool
 	LogoURL       string
 	IconURL       string
 	ThemeColor    string
@@ -147,6 +148,7 @@ func (b branding) theme(domain string) brandTheme {
 	}
 	if view.Name == "" {
 		view.Name = defaultBrandName
+		view.DefaultName = true
 	}
 	if view.ThemeColor == "" {
 		view.ThemeColor = "#f7f6f1"
