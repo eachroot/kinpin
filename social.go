@@ -99,8 +99,7 @@ type socialAuth struct {
 	overrides      map[string]socialProviderRecord
 	providers      map[string]oauth2.Config
 	googleVerifier *oidc.IDTokenVerifier
-	mu             *sync.Mutex
-	peer           *socialAuth
+	mu             sync.Mutex
 	flows          map[string]socialFlow
 	sessions       map[string]socialSession
 }
@@ -127,7 +126,6 @@ func readSocialConfig(origin *url.URL) (map[string]oauthCredentials, error) {
 
 func newSocialAuth(cfg config) *socialAuth {
 	a := &socialAuth{
-		mu:      new(sync.Mutex),
 		baseURL: cfg.baseURL,
 		file:    cfg.socialFile,
 		client: &http.Client{
@@ -666,11 +664,6 @@ func (s *hostingHandler) updateSocialSettings(w http.ResponseWriter, r *http.Req
 	a.creds = nextCreds
 	a.overrides = nextOverrides
 	a.rebuildProvidersLocked()
-	// The two origin-specific provider sets share this lock and one settings file.
-	if peer := a.peer; peer != nil {
-		peer.creds, peer.overrides = nextCreds, nextOverrides
-		peer.rebuildProvidersLocked()
-	}
 	writeJSON(w, http.StatusOK, a.settingsViewLocked())
 }
 

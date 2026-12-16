@@ -145,7 +145,7 @@ func TestHostingKeepsVerifiedSiteAcrossFailedUpdates(t *testing.T) {
 func TestPublicHostSuffixUsesAnIndependentDNSName(t *testing.T) {
 	store := openTestSiteStore(t, filepath.Join(t.TempDir(), "sites.sqlite"))
 	const slug = "example"
-	const origin = "https://pin.ethna.me"
+	const origin = "https://kinpin.eachroot.com"
 	const token = "an-administrator-testing-token-32"
 	version, err := snapshotFromPath("/ipfs/QmdfSXVWSmawQBDP1XR5DkrU5i7JRKXfqa4FftVY99Pix1")
 	if err != nil {
@@ -190,7 +190,7 @@ func TestPublicHostSuffixUsesAnIndependentDNSName(t *testing.T) {
 
 func TestScopedGatewaySettingUsesVerifiedSnapshotWhileIPNSIsUnavailable(t *testing.T) {
 	const (
-		origin = "https://pin.ethna.me"
+		origin = "https://kinpin.eachroot.com"
 		api    = origin + "/api/v1/sites"
 		admin  = "an-administrator-testing-token-32"
 		public = "https://example.ethna.me/"

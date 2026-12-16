@@ -14,7 +14,7 @@ import (
 	"time"
 )
 
-const siteSettingsOrigin = "https://pin.ethna.me"
+const siteSettingsOrigin = "https://kinpin.eachroot.com"
 const siteSettingsAdmin = "fixture-site-settings-admin-token-32"
 
 func siteSettingsTestHandler(store *siteStore) *hostingHandler {

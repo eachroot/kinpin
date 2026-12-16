@@ -4,19 +4,13 @@ KinPin 是 [EachRoot（森邻）](https://github.com/eachroot) 旗下可自托�
 
 站点可以来自 [KinPage](https://github.com/eachroot/kinpage) 或其他 IPFS 发布工具。客户用以太坊钱包、Google 或 GitHub 登录后可自行登记站点并领取站点令牌。发布客户端可接入 [KinPin API](API.md)。
 
-[KinPin 官网](https://kinpin.eachroot.org/) 提供产品介绍和部署文档。请在 [kinpin.eachroot.com](https://kinpin.eachroot.com/activate) 开通站点，登录[工作台](https://kinpin.eachroot.com/console) 管理。客户端使用 `https://kinpin.eachroot.com` 作为 API 地址。已有客户端可沿用 `pin.ethna.me`。IPFS 直连、托管地址和快照继续使用 `ethna.me`。
-
-### 分阶段迁移管理域名
-
-可选变量 `KINPIN_MANAGEMENT_ORIGIN` 接受一个附加的 HTTPS 管理地址，例如 `https://kinpin.eachroot.com`。原地址和新地址均需使用标准 HTTPS 端口。反向代理必须保留原始 Host。先在 Google 和 GitHub 添加新回调，保留原回调，验证两边的登录后再调整产品入口。默认留空，仅使用原管理主机。
-
-两个入口由同一个进程处理，共用站点数据库、站点令牌、服务商配置和登录限流。新域名需要重新登录，原域名签发的激活码应在原域名使用。托管地址、Telegram Webhook 和 IPFS 直连仍使用原配置。请勿为同一数据库启动第二个进程，也勿在旧管理入口仍在使用时将其改为仅提供 WebSocket 的主机。
+[KinPin 官网](https://kinpin.eachroot.org/) 提供产品介绍和部署文档。请在 [kinpin.eachroot.com](https://kinpin.eachroot.com/activate) 开通站点，登录[工作台](https://kinpin.eachroot.com/console) 管理。客户端使用 `https://kinpin.eachroot.com` 作为 API 地址。发布端通过 `wss://kinpin.eachroot.com/` 直连 IPFS。托管站点和快照继续通过 `ethna.me` 访问。
 
 ### 独立的 IPFS 直连地址
 
 默认留空 `KINPIN_SWARM_HOST`，继续在管理主机的根路径接收 WebSocket 升级。需要分开部署时，启用 `KINPIN_SWARM_WEBSOCKET=true`，并把 `KINPIN_SWARM_HOST` 设为独立的 DNS 主机名。反向代理应保留 Host 和 WebSocket 升级头。独立主机只处理根路径的 WebSocket 连接，管理请求返回 404。使用自建服务时，请先确认客户端支持单独指定直连主机。
 
-官方部署保留 `pin.ethna.me` 的管理和直连能力，另以 `KINPIN_MANAGEMENT_ORIGIN=https://kinpin.eachroot.com` 提供新入口。此时请留空 `KINPIN_SWARM_HOST`，保持 `KINPAGE_HOSTING_PUBLIC_HOST_SUFFIX=--pin.ethna.me`。Google 和 GitHub 在新域名的回调地址分别为 `https://kinpin.eachroot.com/auth/social/google/callback` 和 `https://kinpin.eachroot.com/auth/social/github/callback`，旧回调继续保留。
+官方部署设置 `KINPAGE_HOSTING_BASE_URL=https://kinpin.eachroot.com`、`KINPIN_SWARM_WEBSOCKET=true`、`KINPAGE_HOSTING_PUBLIC_HOST_SUFFIX=--pin.ethna.me`，并将 `KINPIN_SWARM_HOST` 留空。Google 和 GitHub 回调使用下表所列的管理域名。
 
 产品官网复用服务的首页模板。在仓库根目录运行 `go run ./cmd/kinpin-site -out ./site-preview` 可生成静态预览。输出目录需为空。GitHub Pages 从 `main` 发布公开页面和资源，登录、站点设置、管理 API 和用户数据留在服务端。
 
@@ -105,8 +99,8 @@ KINPIN_BRAND_ICON_FILE=/brand/favicon.png
 
 | 平台 | 环境变量 | 回调地址 |
 | --- | --- | --- |
-| Google Web OAuth Client | `KINPIN_GOOGLE_CLIENT_ID` 和 `KINPIN_GOOGLE_CLIENT_SECRET` | `https://pin.ethna.me/auth/social/google/callback` |
-| GitHub OAuth App | `KINPIN_GITHUB_CLIENT_ID` 和 `KINPIN_GITHUB_CLIENT_SECRET` | `https://pin.ethna.me/auth/social/github/callback` |
+| Google Web OAuth Client | `KINPIN_GOOGLE_CLIENT_ID` 和 `KINPIN_GOOGLE_CLIENT_SECRET` | `https://kinpin.eachroot.com/auth/social/google/callback` |
+| GitHub OAuth App | `KINPIN_GITHUB_CLIENT_ID` 和 `KINPIN_GITHUB_CLIENT_SECRET` | `https://kinpin.eachroot.com/auth/social/github/callback` |
 
 每个平台可独立启用。社交登录在生产环境使用 HTTPS，本地测试可用 `http://localhost` 搭配预览服务的端口。KinPin 保存用于匹配站点的账号标识摘要。社交会话保存在服务进程中，服务重启后重新登录，已有的关联继续有效。[Google 配置文档](https://developers.google.com/identity/openid-connect/openid-connect) · [GitHub OAuth App 配置文档](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app)
 
@@ -201,21 +195,21 @@ docker compose logs --tail 50 hosting
 go run . export-sites ./data/sites.sqlite ./data/sites.rollback.json
 ```
 
-### ethna.me 部署
+### 官方服务与公开站点部署
 
-`https://pin.ethna.me` 提供管理 API。配置 `KINPAGE_HOSTING_PUBLIC_HOST_SUFFIX=--pin.ethna.me` 后，托管地址使用 `<slug>--pin.ethna.me`，历史版本使用 `<slug>--<快照编号>--pin.ethna.me`。这些地址共用 Cloudflare 的 `*.ethna.me` 证书。 [Cloudflare Universal SSL 覆盖范围](https://developers.cloudflare.com/ssl/edge-certificates/universal-ssl/limitations/#hostname-coverage)
+`https://kinpin.eachroot.com` 提供管理 API。配置 `KINPAGE_HOSTING_PUBLIC_HOST_SUFFIX=--pin.ethna.me` 后，托管地址使用 `<slug>--pin.ethna.me`，历史版本使用 `<slug>--<快照编号>--pin.ethna.me`。这些地址共用 Cloudflare 的 `*.ethna.me` 证书。 [Cloudflare Universal SSL 覆盖范围](https://developers.cloudflare.com/ssl/edge-certificates/universal-ssl/limitations/#hostname-coverage)
 
-在服务器的项目目录，将 `.env` 的 `KINPAGE_HOSTING_BASE_URL` 设为 `https://pin.ethna.me`，填入管理员令牌并设置上述托管后缀。按以下命令启动生产配置。
+在服务器的项目目录，将 `.env` 的 `KINPAGE_HOSTING_BASE_URL` 设为 `https://kinpin.eachroot.com`，填入管理员令牌并设置上述托管后缀。按以下命令启动生产配置。
 
 ```bash
 chmod 0644 configure-kubo.sh
 docker compose -p kinpin -f compose.yaml -f compose.ethna.yaml up -d --build
-curl -fsS -H 'Host: pin.ethna.me' http://127.0.0.1:8790/healthz
+curl -fsS -H 'Host: kinpin.eachroot.com' http://127.0.0.1:8790/healthz
 ```
 
-`compose.ethna.yaml` 让 Nginx 通过 `my_net` 网络访问托管服务。安装 `deploy/00-kinpin.conf` 到 Nginx 的 `conf.d`，运行 `nginx -t` 检查后再重载。配置使用现有网关的源站证书和回源校验。健康入口为 [pin.ethna.me/healthz](https://pin.ethna.me/healthz)。
+`compose.ethna.yaml` 让 Nginx 通过 `my_net` 网络访问托管服务。安装 `deploy/00-kinpin.conf` 到 Nginx 的 `conf.d`，运行 `nginx -t` 检查后再重载。管理域名和公开站点分别使用各自的 TLS 证书。管理入口应仅允许可信反向代理回源，公开站点使用网关的回源校验。健康入口为 [kinpin.eachroot.com/healthz](https://kinpin.eachroot.com/healthz)。
 
-该部署也在 `pin.ethna.me` 提供 IPFS WebSocket。支持此功能的 KinPage 在发布或触发同步时会连接这一入口，KinPin 通过该连接递归拉取内容。Kubo 管理 API 仍监听容器回环地址。
+该部署使用 `wss://kinpin.eachroot.com/` 提供 IPFS 节点直连。支持此功能的 KinPage 在发布或触发同步时会连接这一入口，KinPin 通过该连接递归拉取内容。Kubo 管理 API 仍监听容器回环地址。
 
 ### 在原来的公共网关地址打开托管站点
 

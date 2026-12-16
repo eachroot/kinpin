@@ -51,7 +51,7 @@ func TestSwarmProxyOnlyUpgradesTheKinpinRoot(t *testing.T) {
 
 func TestDedicatedSwarmHost(t *testing.T) {
 	base, _ := url.Parse("https://kinpin.eachroot.com")
-	setup := config{baseURL: base, publicHostSuffix: "--pin.ethna.me", swarmHost: "pin.ethna.me", swarmWebSocket: true, ensGatewayDomain: "ethna.me"}
+	setup := config{baseURL: base, publicHostSuffix: "--pin.ethna.me", swarmHost: "peer.example.org", swarmWebSocket: true, ensGatewayDomain: "ethna.me"}
 	if err := setup.validateSwarmHost(); err != nil {
 		t.Fatal(err)
 	}
@@ -77,12 +77,12 @@ func TestDedicatedSwarmHost(t *testing.T) {
 		{"kinpin.eachroot.com", "/", false, 200},
 		{"kinpin.eachroot.com", "/", true, 404},
 		{"kinpin.eachroot.com", "/console", false, 200},
-		{"pin.ethna.me", "/", true, 101},
-		{"pin.ethna.me", "/", false, 404},
-		{"pin.ethna.me:443", "/console", false, 404},
-		{"pin.ethna.me", "/api/v1/auth/session", false, 404},
-		{"pin.ethna.me", "/auth/social/google/callback", false, 404},
-		{"pin.ethna.me", "/api/v1/sites", true, 404},
+		{"peer.example.org", "/", true, 101},
+		{"peer.example.org", "/", false, 404},
+		{"peer.example.org:443", "/console", false, 404},
+		{"peer.example.org", "/api/v1/auth/session", false, 404},
+		{"peer.example.org", "/auth/social/google/callback", false, 404},
+		{"peer.example.org", "/api/v1/sites", true, 404},
 	} {
 		r := httptest.NewRequest(http.MethodGet, "https://"+tc.host+tc.path, nil)
 		if tc.upgrade {

@@ -6,9 +6,9 @@
 
 管理接口使用部署时设置的 `KINPAGE_HOSTING_BASE_URL`，本机默认是 `http://localhost:8790`。下文以这个地址为例，远程对接请使用部署者提供的 HTTPS 地址。
 
-官方服务的管理 API 使用 `https://kinpin.eachroot.com`。已有客户端可以继续使用 `https://pin.ethna.me`。IPFS 直连仍使用 `wss://pin.ethna.me/`。站点的托管和快照地址以接口返回的 `url` 为准。
+官方服务在 `https://kinpin.eachroot.com` 提供登录、控制台和管理 API。发布端通过 `wss://kinpin.eachroot.com/` 直连 IPFS 节点。托管和快照地址以接口返回的 `url` 为准。
 
-旧域名的 Cloudflare Configuration Rule 为 `pin.ethna.me` 的 `/healthz`、`/api/v1/sites` 和 `/api/v1/sites/` 下的请求关闭 Browser Integrity Check，方便程序访问。API 在 KinPin 服务端验证令牌。[Cloudflare 按路径配置 Browser Integrity Check](https://developers.cloudflare.com/waf/tools/browser-integrity-check/#disable-selectively)
+客户端直接连接管理 API 并提供站点令牌。切换服务时先核对主机名，禁止自动向其他主机转发凭据。
 
 发布客户端使用 `Authorization: Bearer <token>` 访问管理接口。钱包挑战和验签接口用于取得客户会话令牌。KinPin 网页支持 Google 和 GitHub 登录，使用浏览器会话。公开评论读写接口接受匿名请求。JSON 请求使用 `Content-Type: application/json`，响应使用 UTF-8。
 

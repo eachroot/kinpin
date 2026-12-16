@@ -17,7 +17,7 @@ import (
 )
 
 func TestWalletSignInPreventsReplayAndScopesTheSite(t *testing.T) {
-	const origin = "https://pin.ethna.me"
+	const origin = "https://kinpin.eachroot.com"
 	const adminKey = "an-administrator-testing-token-32"
 	baseURL, _ := url.Parse(origin)
 	gateway, _ := url.Parse("http://127.0.0.1:8080")
