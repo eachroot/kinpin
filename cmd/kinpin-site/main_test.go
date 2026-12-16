@@ -82,6 +82,7 @@ func TestLocales(t *testing.T) {
 			`<html lang="` + lang + `"`, `rel="canonical" href="` + site + dir + `"`,
 			`class="site-language" href="` + alt + `"`, prefix + "home.css",
 			"https://eachroot.org/" + dir, "https://kinpage.eachroot.org/" + dir,
+			"https://docs.eachroot.org/" + dir + "kinpin/connect.html",
 			"https://kinlink.eachroot.org/" + dir, "https://kintalk.eachroot.org/" + dir,
 			service + "/console", service + "/settings", service + "/activate",
 		} {
