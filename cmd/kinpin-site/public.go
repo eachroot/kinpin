@@ -120,6 +120,13 @@ func writePages(src fs.FS, out, html string) error {
 			tag := `<div class="` + group + `">`
 			page = strings.Replace(page, tag, tag+"\n            "+lang, 1)
 		}
+		const onboarding = `<li><a href="#workflow">`
+		guideLabel := "Connect a site to KinPin"
+		if language == "zh-CN" {
+			guideLabel = "站点托管指南"
+		}
+		guide := fmt.Sprintf(`<li><a href="https://docs.eachroot.org/%skinpin/connect.html">%s</a></li>`, suffix, guideLabel)
+		page = strings.Replace(page, onboarding, guide+"\n                "+onboarding, 1)
 		const gateway = `<li><a href="https://ethna.me">`
 		var ecosystem strings.Builder
 		for _, name := range []string{"EachRoot", "KinPage", "KinTalk", "KinLink"} {
