@@ -8,7 +8,7 @@
       name="description"
       content="{{.Name}} 固定已发布的 ENS 或 IPNS 站点。文章和站内图片随整站保存，新版核验通过后再切换。"
     />
-    <title>{{.Name}} · IPFS 站点固定</title>
+    <title>{{.Name}}{{if .DefaultName}}（邻存）{{end}} · IPFS 站点固定</title>
     <link rel="icon" href="{{.IconURL}}" />
     <link rel="stylesheet" href="/home.css" />
     {{if .CustomColor}}<link rel="stylesheet" href="/brand.css" />{{end}}
@@ -862,7 +862,7 @@
           <div>
             <h2 id="distributed-title">核验通过再切换，原链接不中断</h2>
             <p>
-              继续使用 Kinpage 或其他工具发布。{{.Name}} 解析新 CID 并核验页面与资源，确认完整后再切换托管版本。
+              继续使用 KinPage 或其他工具发布。{{.Name}} 解析新 CID 并核验页面与资源，确认完整后再切换托管版本。
             </p>
             <p>
               支持在工作台复制任意历史快照链接；符合条件的单级
@@ -1068,7 +1068,7 @@
             </details>
             <details>
               <summary>
-                可以用 Kinpage 以外的工具发布吗？<img
+                可以用 KinPage 以外的工具发布吗？<img
                   class="icon"
                   src="/assets/icons/chevron.svg"
                   alt=""
@@ -1155,6 +1155,7 @@
             <h2>生态与工作台</h2>
               <ul>
                 <li><a href="{{if .GatewayDomain}}https://{{.GatewayDomain}}{{else}}#faq{{end}}">公共网关</a></li>
+                {{if .DefaultName}}<li><a href="https://github.com/eachroot">EachRoot（森邻）</a></li>{{end}}
                 <li><a href="/console">打开工作台</a></li>
               </ul>
             </section>

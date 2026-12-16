@@ -46,7 +46,7 @@ type config struct {
 func main() {
 	if len(os.Args) > 1 && os.Args[1] == "export-sites" {
 		if len(os.Args) != 4 {
-			log.Fatal("usage: kinpage-hosting export-sites DATABASE OUTPUT.json")
+			log.Fatal("usage: kinpin export-sites DATABASE OUTPUT.json")
 		}
 		if err := exportSites(os.Args[2], os.Args[3]); err != nil {
 			log.Fatal(err)
@@ -134,7 +134,7 @@ func run(cfg config) error {
 	}()
 	serverDone := make(chan error, 1)
 	go func() {
-		log.Printf("Kinpage Hosting listening on %s for %s", cfg.listen, cfg.baseURL.Host)
+		log.Printf("KinPin listening on %s for %s", cfg.listen, cfg.baseURL.Host)
 		serverDone <- server.ListenAndServe()
 	}()
 
@@ -158,13 +158,16 @@ func run(cfg config) error {
 }
 
 func readConfig() (config, error) {
+	if err := checkHostingEnvironment(); err != nil {
+		return config{}, err
+	}
 	cfg := config{
-		listen:        getenv("KINPAGE_HOSTING_LISTEN", "127.0.0.1:8790"),
-		stateFile:     getenv("KINPAGE_HOSTING_STATE_FILE", "data/sites.json"),
-		token:         os.Getenv("KINPAGE_HOSTING_TOKEN"),
+		listen:        getenv("KINPIN_LISTEN", "127.0.0.1:8790"),
+		stateFile:     getenv("KINPIN_STATE_FILE", "data/sites.json"),
+		token:         os.Getenv("KINPIN_TOKEN"),
 		adminUsername: strings.TrimSpace(getenv("KINPIN_ADMIN_USERNAME", "admin")),
 		adminPassword: os.Getenv("KINPIN_ADMIN_PASSWORD"),
-		gatewayHost:   getenv("KINPAGE_HOSTING_KUBO_GATEWAY_HOST", "kinpage-sites.internal"),
+		gatewayHost:   getenv("KINPIN_KUBO_GATEWAY_HOST", "kinpin-sites.internal"),
 	}
 	if cfg.adminUsername == "" || len(cfg.adminUsername) > 64 {
 		return config{}, errors.New("KINPIN_ADMIN_USERNAME must be 1 to 64 characters")
@@ -175,23 +178,26 @@ func readConfig() (config, error) {
 	if err := checkSiteDBPath(cfg.sqliteFile, cfg.socialFile, brandingFile); err != nil {
 		return config{}, err
 	}
+	if err := checkExistingState(os.Getenv("KINPIN_REQUIRE_EXISTING"), cfg.sqliteFile, cfg.stateFile); err != nil {
+		return config{}, err
+	}
 	if len(cfg.token) < 32 || strings.IndexAny(cfg.token, " \t\r\n") >= 0 {
-		return config{}, errors.New("KINPAGE_HOSTING_TOKEN must have at least 32 characters and no whitespace")
+		return config{}, errors.New("KINPIN_TOKEN must have at least 32 characters and no whitespace")
 	}
 	var err error
-	cfg.baseURL, err = originEnv("KINPAGE_HOSTING_BASE_URL", "http://localhost:8790")
+	cfg.baseURL, err = originEnv("KINPIN_BASE_URL", "http://localhost:8790")
 	if err != nil {
 		return config{}, err
 	}
 	if net.ParseIP(cfg.baseURL.Hostname()) != nil {
-		return config{}, errors.New("KINPAGE_HOSTING_BASE_URL must use a DNS host")
+		return config{}, errors.New("KINPIN_BASE_URL must use a DNS host")
 	}
 	if len(cfg.baseURL.Hostname()) > 253 {
-		return config{}, errors.New("KINPAGE_HOSTING_BASE_URL host exceeds 253 characters")
+		return config{}, errors.New("KINPIN_BASE_URL host exceeds 253 characters")
 	}
 	for _, label := range strings.Split(cfg.baseURL.Hostname(), ".") {
 		if label != strings.ToLower(label) || !labelPattern.MatchString(label) {
-			return config{}, errors.New("KINPAGE_HOSTING_BASE_URL must use a lowercase DNS host")
+			return config{}, errors.New("KINPIN_BASE_URL must use a lowercase DNS host")
 		}
 	}
 	cfg.telegramWebhook, err = readTelegramWebhookURL(cfg.baseURL)
@@ -206,22 +212,22 @@ func readConfig() (config, error) {
 	if err != nil {
 		return config{}, err
 	}
-	cfg.publicHostSuffix = os.Getenv("KINPAGE_HOSTING_PUBLIC_HOST_SUFFIX")
-	cfg.ensGatewayDomain = os.Getenv("KINPAGE_HOSTING_ENS_GATEWAY_DOMAIN")
+	cfg.publicHostSuffix = os.Getenv("KINPIN_PUBLIC_HOST_SUFFIX")
+	cfg.ensGatewayDomain = os.Getenv("KINPIN_ENS_GATEWAY_DOMAIN")
 	if cfg.ensGatewayDomain != "" {
 		if !strings.Contains(cfg.ensGatewayDomain, ".") || len(cfg.ensGatewayDomain) > 189 ||
 			net.ParseIP(cfg.ensGatewayDomain) != nil || cfg.ensGatewayDomain == cfg.baseURL.Hostname() {
-			return config{}, errors.New("KINPAGE_HOSTING_ENS_GATEWAY_DOMAIN must be a separate DNS domain")
+			return config{}, errors.New("KINPIN_ENS_GATEWAY_DOMAIN must be a separate DNS domain")
 		}
 		for _, label := range strings.Split(cfg.ensGatewayDomain, ".") {
 			if !labelPattern.MatchString(label) {
-				return config{}, errors.New("KINPAGE_HOSTING_ENS_GATEWAY_DOMAIN must use lowercase DNS labels")
+				return config{}, errors.New("KINPIN_ENS_GATEWAY_DOMAIN must use lowercase DNS labels")
 			}
 		}
 	}
 	suffix := cfg.hostedSuffix()
 	if !strings.HasPrefix(suffix, ".") && !strings.HasPrefix(suffix, "--") {
-		return config{}, errors.New("KINPAGE_HOSTING_PUBLIC_HOST_SUFFIX must begin with . or --")
+		return config{}, errors.New("KINPIN_PUBLIC_HOST_SUFFIX must begin with . or --")
 	}
 	longestHost := strings.Repeat("a", maxSlugLength+2+snapshotIDLength) + suffix
 	if len(longestHost) > 253 {
@@ -229,10 +235,10 @@ func readConfig() (config, error) {
 	}
 	for _, label := range strings.Split(longestHost, ".") {
 		if !labelPattern.MatchString(label) {
-			return config{}, errors.New("KINPAGE_HOSTING_PUBLIC_HOST_SUFFIX must produce valid lowercase DNS names")
+			return config{}, errors.New("KINPIN_PUBLIC_HOST_SUFFIX must produce valid lowercase DNS names")
 		}
 	}
-	cfg.rpcURL, err = originEnv("KINPAGE_HOSTING_KUBO_RPC", "http://127.0.0.1:5001")
+	cfg.rpcURL, err = originEnv("KINPIN_KUBO_RPC", "http://127.0.0.1:5001")
 	if err != nil {
 		return config{}, err
 	}
@@ -240,7 +246,7 @@ func readConfig() (config, error) {
 	if err != nil {
 		return config{}, err
 	}
-	cfg.gatewayURL, err = originEnv("KINPAGE_HOSTING_KUBO_GATEWAY", "http://127.0.0.1:8080")
+	cfg.gatewayURL, err = originEnv("KINPIN_KUBO_GATEWAY", "http://127.0.0.1:8080")
 	if err != nil {
 		return config{}, err
 	}
@@ -249,11 +255,11 @@ func readConfig() (config, error) {
 	if err := cfg.validateSwarmHost(); err != nil {
 		return config{}, err
 	}
-	cfg.interval, err = durationEnv("KINPAGE_HOSTING_CHECK_INTERVAL", "1m")
+	cfg.interval, err = durationEnv("KINPIN_CHECK_INTERVAL", "1m")
 	if err != nil {
 		return config{}, err
 	}
-	cfg.syncTimeout, err = durationEnv("KINPAGE_HOSTING_SYNC_TIMEOUT", "3m")
+	cfg.syncTimeout, err = durationEnv("KINPIN_SYNC_TIMEOUT", "3m")
 	if err != nil {
 		return config{}, err
 	}

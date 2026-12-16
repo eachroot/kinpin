@@ -44,7 +44,7 @@ func build(src fs.FS, out string) error {
 	}
 	var buf bytes.Buffer
 	if err := page.Execute(&buf, map[string]any{
-		"Name": "KinPin", "GatewayDomain": "ethna.me", "ThemeColor": "#f7f6f1",
+		"Name": "KinPin", "DefaultName": false, "GatewayDomain": "ethna.me", "ThemeColor": "#f7f6f1",
 		"IconURL": "/assets/kinpin.svg", "LogoURL": "", "CustomColor": false,
 	}); err != nil {
 		return err

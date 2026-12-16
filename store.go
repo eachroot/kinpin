@@ -17,7 +17,7 @@ import (
 
 var (
 	errSlugTaken          = errors.New("slug is already registered to a different source")
-	errSlugReserved       = errors.New("slug is reserved by Kinpin")
+	errSlugReserved       = errors.New("slug is reserved by KinPin")
 	errSiteMissing        = errors.New("site not found")
 	errGatewayUsed        = errors.New("public gateway is already enabled for this ENS name")
 	errGatewayUnavailable = errors.New("public gateway is unavailable for this source")

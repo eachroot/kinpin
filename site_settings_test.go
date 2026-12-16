@@ -110,7 +110,7 @@ func TestSiteInformationUpdateKeepsHistoryAndIgnoresStaleChecks(t *testing.T) {
 		t.Fatal("a stale check replaced the latest site information")
 	}
 	older := requestSiteSettings(t, handler, http.MethodGet, updated.Current.URL, "", "", http.StatusOK)
-	if older.Header().Get("X-Kinpin-Snapshot") != version.ID {
+	if older.Header().Get("X-KinPin-Snapshot") != version.ID {
 		t.Fatal("editing site information broke the historical snapshot URL")
 	}
 	reopened := openTestSiteStore(t, dbFile)

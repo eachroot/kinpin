@@ -42,7 +42,7 @@ func userAccountAccess(w http.ResponseWriter, r *http.Request) (siteAccess, bool
 		writeError(w, http.StatusForbidden, errAccountMissing.Error())
 		return siteAccess{}, false
 	}
-	if access.socialRef != "" && r.Header.Get("X-Kinpin-Session") != access.socialRef {
+	if access.socialRef != "" && r.Header.Get("X-KinPin-Session") != access.socialRef {
 		writeError(w, http.StatusUnauthorized, "account session reference required")
 		return siteAccess{}, false
 	}
@@ -201,7 +201,7 @@ func (s *hostingHandler) returnAfterSocialFailure(w http.ResponseWriter, r *http
 }
 
 func (s *hostingHandler) resumeWalletAfterSocialFailure(w http.ResponseWriter, r *http.Request) *walletSessionView {
-	if r.Header.Get("X-Kinpin-Wallet-Return") != "1" {
+	if r.Header.Get("X-KinPin-Wallet-Return") != "1" {
 		return nil
 	}
 	ticket := s.readSocialCookie(r, "wallet-return")

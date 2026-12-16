@@ -1,18 +1,10 @@
 # KinPin（邻存）
 
-KinPin 是 [EachRoot（森邻）](https://github.com/eachroot) 旗下可自托管的 IPFS 站点固定服务。登记一次 ENS 名称或原生 IPNS 名称，服务就会追踪它的更新，并为每个完整版本保留可直接访问的快照地址。发布者继续使用原来的工具发文章，IPNS 私钥留在发布者手里。
+KinPin 是 [EachRoot（森邻）](https://github.com/eachroot) 的开源 IPFS 站点固定服务，支持自托管。登记一次 ENS 名称或原生 IPNS 名称，服务就会追踪它的更新，并为每个完整版本保留可直接访问的快照地址。发布者继续使用原来的工具发文章，IPNS 私钥留在发布者手里。
 
-站点可以来自 [KinPage](https://github.com/eachroot/kinpage) 或其他 IPFS 发布工具。客户用以太坊钱包、Google 或 GitHub 登录后可自行登记站点并领取站点令牌。发布客户端可接入 [KinPin API](API.md)。
+站点可以来自 KinPage 或其他 IPFS 发布工具。客户用以太坊钱包、Google 或 GitHub 登录后可自行登记站点并领取站点令牌。发布客户端可接入 [KinPin API](API.md)。
 
-[KinPin 官网](https://kinpin.eachroot.org/) 提供产品介绍和部署文档。请在 [kinpin.eachroot.com](https://kinpin.eachroot.com/activate) 开通站点，登录[工作台](https://kinpin.eachroot.com/console) 管理。客户端使用 `https://kinpin.eachroot.com` 作为 API 地址。发布端通过 `wss://kinpin.eachroot.com/` 直连 IPFS。托管站点和快照继续通过 `ethna.me` 访问。
-
-### 独立的 IPFS 直连地址
-
-默认留空 `KINPIN_SWARM_HOST`，继续在管理主机的根路径接收 WebSocket 升级。需要分开部署时，启用 `KINPIN_SWARM_WEBSOCKET=true`，并把 `KINPIN_SWARM_HOST` 设为独立的 DNS 主机名。反向代理应保留 Host 和 WebSocket 升级头。独立主机只处理根路径的 WebSocket 连接，管理请求返回 404。使用自建服务时，请先确认客户端支持单独指定直连主机。
-
-官方部署设置 `KINPAGE_HOSTING_BASE_URL=https://kinpin.eachroot.com`、`KINPIN_SWARM_WEBSOCKET=true`、`KINPAGE_HOSTING_PUBLIC_HOST_SUFFIX=--pin.ethna.me`，并将 `KINPIN_SWARM_HOST` 留空。Google 和 GitHub 回调使用下表所列的管理域名。
-
-产品官网复用服务的首页模板。在仓库根目录运行 `go run ./cmd/kinpin-site -out ./site-preview` 可生成静态预览。输出目录需为空。GitHub Pages 从 `main` 发布公开页面和资源，登录、站点设置、管理 API 和用户数据留在服务端。
+[KinPin 官网](https://kinpin.eachroot.org/zh/) 提供说明与部署指南。官方服务通过 [工作台](https://kinpin.eachroot.com/console) 管理，API 和 IPFS 直连分别使用 `https://kinpin.eachroot.com` 与 `wss://kinpin.eachroot.com/`。
 
 首页 `/`（也可从 `/sites/` 打开）展示站点固定流程，提供开通与工作台入口。`/activate` 用于登记站点，`/console` 是工作台概览。在 `/console/sites` 可以查找站点、核对同步结果并复制访问网址，在 `/console/access` 可以查看账户及关联已有站点。`/admin` 供超级管理员查看全站站点、签发客户开通码和修改品牌。原有的 `/settings` 仍可进入站点管理。
 
@@ -30,11 +22,13 @@ flowchart LR
 
 安装带 Compose 的 Docker，在项目目录用 PowerShell 运行。首次启动需要联网下载镜像。
 
+以下命令只用于新建实例。Compose 项目名为 `kinpin`，默认数据卷为 `kinpin_hosting-state` 与 `kinpin_kubo-data`。已有站点请先按下方「保留已有数据升级」操作，直接更换项目名会创建空卷。
+
 ```powershell
 if (-not (Test-Path -LiteralPath '.env')) {
     $newToken = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
     $settings = (Get-Content -Raw -Encoding UTF8 '.env.example').Replace(
-        'KINPAGE_HOSTING_TOKEN=', "KINPAGE_HOSTING_TOKEN=$newToken"
+        'KINPIN_TOKEN=', "KINPIN_TOKEN=$newToken"
     )
     [IO.File]::WriteAllText((Join-Path $PWD '.env'), $settings, [Text.UTF8Encoding]::new($false))
 }
@@ -46,13 +40,13 @@ Compose 会运行独立的 Kubo 节点。HTTP 服务监听本机 8790 端口，K
 
 ### 前端设计预览
 
-在项目目录运行下面的 PowerShell 命令。使用本终端的 `KINPAGE_HOSTING_TOKEN` 登录控制台，预览的站点状态保存在 `data/design-preview/sites.sqlite`。[打开本地控制台](http://localhost:18879/console)
+在项目目录运行下面的 PowerShell 命令。使用本终端的 `KINPIN_TOKEN` 登录控制台，预览的站点状态保存在 `data/design-preview/sites.sqlite`。[打开本地控制台](http://localhost:18879/console)
 
 ```powershell
-$env:KINPAGE_HOSTING_TOKEN = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
-$env:KINPAGE_HOSTING_LISTEN = '127.0.0.1:18879'
-$env:KINPAGE_HOSTING_BASE_URL = 'http://localhost:18879'
-$env:KINPAGE_HOSTING_STATE_FILE = 'data/design-preview/sites.json'
+$env:KINPIN_TOKEN = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
+$env:KINPIN_LISTEN = '127.0.0.1:18879'
+$env:KINPIN_BASE_URL = 'http://localhost:18879'
+$env:KINPIN_STATE_FILE = 'data/design-preview/sites.json'
 $env:KINPIN_DEV_ASSETS = '1'
 go run .
 ```
@@ -61,9 +55,9 @@ go run .
 
 ## 超级管理员与品牌
 
-管理员直接打开 `/admin`，使用服务端配置的账号和密码登录。在「品牌设置」里可修改名称和主色，上传品牌标志和浏览器图标。保存后应用到首页、登录页和工作台，并保存在 `KINPAGE_HOSTING_STATE_FILE` 所在目录的 `branding.json` 中。图片支持 PNG、WebP、JPEG、SVG 和 ICO，每个文件最多 2 MiB。名字和主色留空时沿用部署默认。
+管理员直接打开 `/admin`，使用服务端配置的账号和密码登录。在「品牌设置」里可修改名称和主色，上传品牌标志和浏览器图标。保存后应用到首页、登录页和工作台，并保存在 `KINPIN_STATE_FILE` 所在目录的 `branding.json` 中。图片支持 PNG、WebP、JPEG、SVG 和 ICO，每个文件最多 2 MiB。名字和主色留空时沿用部署默认。
 
-部署时也可以通过环境变量设置默认外观。在 Docker Compose 中，`KINPIN_BRAND_ASSETS_DIR` 指向宿主机图片目录，容器内从 `/brand` 读取这些文件。
+未配置品牌时，页面使用 KinPin。自托管实例优先使用管理员保存的品牌，其次使用部署环境变量中的默认外观。在 Docker Compose 中，`KINPIN_BRAND_ASSETS_DIR` 指向宿主机图片目录，容器内从 `/brand` 读取这些文件。
 
 ```dotenv
 KINPIN_BRAND_NAME="示例站点托管"
@@ -95,7 +89,7 @@ KINPIN_BRAND_ICON_FILE=/brand/favicon.png
 
 ### 启用 Google 和 GitHub 登录
 
-分别注册所需的平台应用。在部署环境的 `.env` 中填入对应的 Client ID 和 Client Secret，再重建并重启 KinPin 服务。回调地址以 `KINPAGE_HOSTING_BASE_URL` 为源站，拼接各平台对应的路径。下表使用生产域名。
+分别注册所需的平台应用。在部署环境的 `.env` 中填入对应的 Client ID 和 Client Secret，再重建并重启 KinPin 服务。回调地址以 `KINPIN_BASE_URL` 为源站，拼接各平台对应的路径。下表使用生产域名。
 
 | 平台 | 环境变量 | 回调地址 |
 | --- | --- | --- |
@@ -108,7 +102,7 @@ KINPIN_BRAND_ICON_FILE=/brand/favicon.png
 
 ```powershell
 $origin = 'http://localhost:8790'
-$tokenLine = Get-Content -Encoding UTF8 '.env' | Where-Object { $_ -like 'KINPAGE_HOSTING_TOKEN=*' }
+$tokenLine = Get-Content -Encoding UTF8 '.env' | Where-Object { $_ -like 'KINPIN_TOKEN=*' }
 $token = ($tokenLine -split '=', 2)[1]
 $authorization = "Authorization: Bearer $token"
 $curlOptions = @('-fsS', '--noproxy', 'localhost', '--resolve', 'localhost:8790:127.0.0.1')
@@ -124,7 +118,7 @@ $site = curl.exe @curlOptions -H $authorization $siteApi | ConvertFrom-Json
 $site | ConvertTo-Json -Depth 6
 ```
 
-`slug` 是托管地址里的站点名。`source` 接受由 ASCII 标签组成的 `.eth` 名称、IPNS 公钥名称，以及 `/ipns/名称` 或 `ipns://名称`。ENS 在 Compose 中默认走现有的 `dns.ethna.me` DNSLink 解析服务，可用 `KINPAGE_HOSTING_ENS_DOH` 指向自己的另一个解析器。
+`slug` 是托管地址里的站点名。`source` 接受由 ASCII 标签组成的 `.eth` 名称、IPNS 公钥名称，以及 `/ipns/名称` 或 `ipns://名称`。ENS 在 Compose 中默认走现有的 `dns.ethna.me` DNSLink 解析服务，可用 `KINPIN_ENS_DOH` 指向自己的另一个解析器。
 
 首次登记会立即排队。等 `status` 变成 `ready`，`url` 就可以打开，`current.url` 指向这次核验通过的固定版本。浏览器可直接使用 `http://example.localhost:8790/`。命令行也可以显式指定本机地址。
 
@@ -172,12 +166,12 @@ docker compose logs --tail 50 hosting
 
 ## 服务器配置
 
-- 在 `.env` 把 `KINPAGE_HOSTING_BASE_URL` 改成对外 HTTPS 地址，例如 `https://hosting.example.com`。
+- 在 `.env` 把 `KINPIN_BASE_URL` 改成对外 HTTPS 地址，例如 `https://hosting.example.com`。
 - 给该域名及其通配子域 `*.hosting.example.com` 配置 DNS 和 TLS。在服务器反向代理中把它们转发到 `127.0.0.1:8790`，保留访问者请求的 `Host`。
 - 每份 SQLite 站点数据库由一个 KinPin 进程使用。为 `hosting-state` 和 `kubo-data` 两个 Compose 数据卷做备份，分别保存业务状态和已固定的 IPFS 内容。
 - 当前会保留全部已通过核验的版本。遇到首页校验失败时，候选数据也可能已经固定在 Kubo 中。部署时预留磁盘空间。
 
-如果直接运行 Go 二进制，先准备独立的 Kubo 实例，并按 `configure-kubo.sh` 配置只读本地网关。程序默认连接 `http://127.0.0.1:5001` 和 `http://127.0.0.1:8080`，可用 `KINPAGE_HOSTING_KUBO_RPC`、`KINPAGE_HOSTING_KUBO_GATEWAY` 覆盖。Docker Compose 会自动配置这些参数。
+如果直接运行 Go 二进制，先准备独立的 Kubo 实例，并按 `configure-kubo.sh` 配置只读本地网关。程序默认连接 `http://127.0.0.1:5001` 和 `http://127.0.0.1:8080`，可用 `KINPIN_KUBO_RPC`、`KINPIN_KUBO_GATEWAY` 覆盖。Docker Compose 会自动配置这些参数。
 
 ### SQLite 站点状态
 
@@ -185,25 +179,46 @@ docker compose logs --tail 50 hosting
 
 令牌的查看副本以密文保存在站点数据库中。迁移或还原数据库时一并保留同目录下的 `<数据库文件名>.site-token.key`，例如 `sites.sqlite.site-token.key`。
 
-首次打开新数据库时，KinPin 在一个事务中导入 `KINPAGE_HOSTING_STATE_FILE` 指向的旧 JSON，默认是 `data/sites.json`。导入后保留原文件，后续启动读取 SQLite。导入失败会在开始提供服务前报错，修复源文件后可以重启重试。直接运行程序时，可以用 `KINPIN_SQLITE_FILE` 指定数据库位置。品牌和社交登录配置保存在旧 JSON 所在目录的 `branding.json` 和 `social.json`。
+首次打开新数据库时，KinPin 在一个事务中导入 `KINPIN_STATE_FILE` 指向的旧 JSON，默认是 `data/sites.json`。导入后保留原文件，后续启动读取 SQLite。导入失败会在开始提供服务前报错，修复源文件后可以重启重试。直接运行程序时，可以用 `KINPIN_SQLITE_FILE` 指定数据库位置。品牌和社交登录配置保存在旧 JSON 所在目录的 `branding.json` 和 `social.json`。
 
 从旧版升级时，先停止旧 KinPin 实例并备份 `hosting-state`。新版使用同一个数据卷，在事务中迁移旧的逐站授权。每种旧登录身份保留原有的站点权限，身份绑定由用户在「账号设置」验证后完成。
 
-旧版 KinPin 使用升级前的 SQLite 备份启动。需要导出为旧 JSON 时，先停止实例，并将 `KINPAGE_HOSTING_STATE_FILE` 指向下方命令生成的新文件。旧 JSON 支持每站每个平台一个身份。若站点授权包含同平台的多个身份，导出会报错。SQLite 备份保留完整的账号关系。
+旧版 KinPin 使用升级前的 SQLite 备份启动。需要导出为旧 JSON 时，先停止实例，并将 `KINPIN_STATE_FILE` 指向下方命令生成的新文件。旧 JSON 支持每站每个平台一个身份。若站点授权包含同平台的多个身份，导出会报错。SQLite 备份保留完整的账号关系。
 
 ```powershell
 go run . export-sites ./data/sites.sqlite ./data/sites.rollback.json
 ```
 
+### 保留已有数据升级
+
+1. 在旧目录先核对实际挂载。用 `docker compose ls` 找到旧项目名，再用下方命令查看容器名、卷名和路径。老项目可能叫 `kinpage-hosting`，也可能早已使用 `kinpin`。若为绑定目录，保留原路径并另行核对挂载，不能把目录名当作卷名。
+
+   ```bash
+   docker inspect --format '{{range .Mounts}}{{println .Type .Name .Destination}}{{end}}' <旧容器名>
+   ```
+
+2. 停止旧服务，备份两个完整卷及原配置。保留数据库旁的密钥、令牌和 Kubo 仓库，确认备份可还原。切勿让两套服务同时写入同一卷，也不要运行 `down -v`。
+3. 在配置副本里把 `KINPAGE_HOSTING_*` 的前缀改为 `KINPIN_*`，保留原值，尤其是令牌、公开域名、托管后缀和端口。原本以 `KINPIN_` 开头的配置保持不变。若新旧变量同时存在，核对后仅保留新变量。不要用首次安装脚本生成新令牌。
+4. 把原来挂到 `/state` 的卷名填入 `KINPIN_STATE_VOLUME`，挂到 `/data/ipfs` 的卷名填入 `KINPIN_KUBO_VOLUME`。升级配置默认要求已有 `sites.sqlite`。仅在确认原实例始终只使用 `sites.json` 时，首次导入可设 `KINPIN_REQUIRE_EXISTING=json`。成功导入后立即改回 `sqlite` 再启动。数据库缺失时不要用旧 JSON 顶替。
+5. 保留原项目名，以下以 `kinpin` 为例。自建环境执行下方命令，ethna.me 环境使用下一节的组合。升级配置只挂载现有卷，先以只读方式检查实际运行用户能否读取数据，再启动服务。检查失败时先核对卷名、所有者和备份。
+
+   ```bash
+   docker compose -p kinpin -f compose.yaml -f compose.upgrade.yaml config --quiet
+   docker compose -p kinpin -f compose.yaml -f compose.upgrade.yaml up -d --build
+   ```
+
+6. 用原凭据验证站点列表、历史快照、已固定的根 CID 和读者地址。确认重启后结果一致。若需回退，先停止新服务，恢复升级前的一整套备份和配置，再用旧版本启动。
+
 ### 官方服务与公开站点部署
 
-`https://kinpin.eachroot.com` 提供管理 API。配置 `KINPAGE_HOSTING_PUBLIC_HOST_SUFFIX=--pin.ethna.me` 后，托管地址使用 `<slug>--pin.ethna.me`，历史版本使用 `<slug>--<快照编号>--pin.ethna.me`。这些地址共用 Cloudflare 的 `*.ethna.me` 证书。 [Cloudflare Universal SSL 覆盖范围](https://developers.cloudflare.com/ssl/edge-certificates/universal-ssl/limitations/#hostname-coverage)
+`https://kinpin.eachroot.com` 提供管理 API。配置 `KINPIN_PUBLIC_HOST_SUFFIX=--pin.ethna.me` 后，托管地址使用 `<slug>--pin.ethna.me`，历史版本使用 `<slug>--<快照编号>--pin.ethna.me`。这些地址共用 Cloudflare 的 `*.ethna.me` 证书。 [Cloudflare Universal SSL 覆盖范围](https://developers.cloudflare.com/ssl/edge-certificates/universal-ssl/limitations/#hostname-coverage)
 
-在服务器的项目目录，将 `.env` 的 `KINPAGE_HOSTING_BASE_URL` 设为 `https://kinpin.eachroot.com`，填入管理员令牌并设置上述托管后缀。按以下命令启动生产配置。
+在服务器的项目目录，将 `.env` 的 `KINPIN_BASE_URL` 设为 `https://kinpin.eachroot.com`，填入管理员令牌并设置上述托管后缀。按以下命令启动生产配置。
 
 ```bash
 chmod 0644 configure-kubo.sh
-docker compose -p kinpin -f compose.yaml -f compose.ethna.yaml up -d --build
+docker compose -p kinpin -f compose.yaml -f compose.ethna.yaml -f compose.upgrade.yaml config --quiet
+docker compose -p kinpin -f compose.yaml -f compose.ethna.yaml -f compose.upgrade.yaml up -d --build
 curl -fsS -H 'Host: kinpin.eachroot.com' http://127.0.0.1:8790/healthz
 ```
 
@@ -215,19 +230,19 @@ curl -fsS -H 'Host: kinpin.eachroot.com' http://127.0.0.1:8790/healthz
 
 1. 登记来源时选用对应的 ENS 名称，例如 `example.eth`。
 2. 用站点令牌打开 [KinPin 站点设置](https://kinpin.eachroot.com/settings)。勾选「通过公共网关提供已核验版本」并保存。
-3. 确认当前发布的版本已核验，再用原地址打开首页和站内资源。例如 `https://example.gateway.example/` 响应中的 `X-Kinpin-Snapshot` 标明本次读取的快照。
+3. 确认当前发布的版本已核验，再用原地址打开首页和站内资源。例如 `https://example.gateway.example/` 响应中的 `X-KinPin-Snapshot` 标明本次读取的快照。
 
 控制台为有公共网关的站点显示 ENS 名称。打开或复制站点网址时使用公共网关地址，历史快照各自提供固定版本的链接。
 
 只要 ENS 的内容记录仍指向该快照的来源，KinPin 就能在 IPNS 暂时解析失败时继续提供已固定版本。网关会在关闭设置、尚未核验或 ENS 改指其他来源时按公开记录正常解析。浏览器地址始终使用原来的网关域名。
 
-生产 Compose 覆盖文件将 `KINPAGE_HOSTING_ENS_GATEWAY_DOMAIN` 设为 `ethna.me`。公共网关统一向 KinPin 请求已启用的站点。主机名由登记的单级 `.eth` 来源推导，保存设置时无需增加 DNS 记录或更新代理配置。独立部署可以仅使用 KinPin 的托管和快照网址。[Ethna 网关 Nginx 配置](https://github.com/eachroot/ethna-gateway/blob/main/ethna.me.conf)
+生产 Compose 覆盖文件将 `KINPIN_ENS_GATEWAY_DOMAIN` 设为 `ethna.me`。公共网关统一向 KinPin 请求已启用的站点。主机名由登记的单级 `.eth` 来源推导，保存设置时无需增加 DNS 记录或更新代理配置。独立部署可以仅使用 KinPin 的托管和快照网址。[Ethna Gateway 的 Nginx 配置](https://github.com/eachroot/ethna-gateway/blob/main/ethna.me.conf)
 
 ## 在文章页开放评论
 
-新站点可使用 [KinTalk（邻语）](https://github.com/eachroot/kintalk) 和 [KinTalk-kit 网页组件](https://github.com/eachroot/kintalk-kit) 接入 Nostr 评论。以下说明适用于仍在使用 KinPin 内置评论的站点，两套服务分别保存留言。
+新接入的静态网站可使用 [KinTalk-kit](https://github.com/eachroot/kintalk-kit) 组件接入 [KinTalk（邻语）](https://github.com/eachroot/kintalk)。KinPage 可通过「Nostr 评论」插件随站点发布组件。
 
-在 KinPin 的站点设置里开启「文章评论」，复制页面生成的嵌入代码。放到 KinPage「站点设置 → 自定义代码 → Body 结尾」，启用并重新发布。站点登记来源可以是 ENS 名称，也可以是原生 IPNS 名称。
+以下说明适用于已启用 KinPin「文章评论」的站点。KinPin 的评论保存在本站数据库中，与 KinTalk 的 Nostr 讨论相互独立。
 
 文章页直接显示评论和留言表单。组件读取页面同目录的公开 article.json，用其中的文章 ID 和嵌入代码里的站点登记查询评论。因此路径网关、子域名网关和文章自定义路径可以共用同一串。已开启脚本或联网限制的网关需要允许加载 KinPin 的脚本、样式和评论接口。
 

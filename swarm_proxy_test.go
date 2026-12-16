@@ -7,13 +7,13 @@ import (
 	"testing"
 )
 
-func TestSwarmProxyOnlyUpgradesTheKinpinRoot(t *testing.T) {
+func TestSwarmProxyOnlyUpgradesTheKinPinRoot(t *testing.T) {
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("Upgrade") != "websocket" || r.Header.Get("Connection") != "Upgrade" || r.URL.Path != "/" {
 			t.Error("Kubo did not receive the root WebSocket upgrade")
 		}
 		if r.Header.Get("Cookie") != "" || r.Header.Get("Authorization") != "" || r.Header.Get("X-Kinpin-Session") != "" {
-			t.Error("Kinpin credentials were forwarded to the swarm listener")
+			t.Error("KinPin credentials were forwarded to the swarm listener")
 		}
 		w.WriteHeader(http.StatusTeapot)
 	}))

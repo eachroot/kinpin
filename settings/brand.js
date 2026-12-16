@@ -98,7 +98,7 @@ export function setupBrandEditor({ api, message, onSave }) {
   }
 
   function syncPreviewAndDirty() {
-    const trimmedName = name.value.trim() || 'Kinpin';
+    const trimmedName = name.value.trim() || name.placeholder;
     const trimmedColor = color.value.trim();
     const validHex = /^#[0-9a-f]{6}$/i.test(trimmedColor) ? trimmedColor.toUpperCase() : '';
 

@@ -32,7 +32,7 @@ func (s *hostingHandler) getSiteToken(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusForbidden, "administrator or account sign-in required")
 		return
 	}
-	if (access.adminRef != "" || access.socialRef != "") && r.Header.Get("X-Kinpin-Session") == "" {
+	if (access.adminRef != "" || access.socialRef != "") && r.Header.Get("X-KinPin-Session") == "" {
 		writeError(w, http.StatusUnauthorized, "account session reference required")
 		return
 	}

@@ -22,6 +22,7 @@
         <span id="workspace-view" aria-current="page"></span>
       </nav>
       <nav class="app-nav" aria-label="账户">
+        <button type="button" id="locale-switch" class="secondary compact" lang="en">English</button>
         <a id="switch-page" data-console-link href="/activate" hidden>开通站点</a>
         <span class="session-label" id="session-label" hidden></span>
         <button type="button" class="secondary compact" id="sign-out" hidden>退出</button>
@@ -363,7 +364,7 @@
                 <span class="qa-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z"/></svg>
                 </span>
-                <span class="qa-copy"><strong>评论审核队列</strong><small>集中审核站点留言并获取嵌入脚本</small></span>
+                <span class="qa-copy"><strong>评论审核队列</strong><small>查看历史留言并获取 KinTalk 脚本</small></span>
                 <span class="qa-badge" id="overview-action-comments" hidden>0</span>
                 <span class="qa-arrow" aria-hidden="true">→</span>
               </a>
@@ -473,7 +474,7 @@
               <ul class="moderation-list" id="moderation-list"></ul>
               <div class="empty-panel" id="comments-empty" hidden>
                 <h2>暂无符合条件的留言</h2>
-                <p class="hint">切换到其他状态标签，或在右侧开启对应站点的文章评论。</p>
+                <p class="hint">切换状态查看其他历史留言。</p>
               </div>
             </section>
           </div>
@@ -483,13 +484,13 @@
               <div class="list-heading">
                 <h2 id="comments-sites-title">站点评论状态</h2>
               </div>
-              <p class="hint">点击站点名称可筛选该站点留言，也可直接开关评论。</p>
+              <p class="hint">点击站点名称筛选历史留言。</p>
               <ul class="comments-site-list" id="comments-site-list"></ul>
             </section>
 
             <section class="card" id="comments-page-embed" aria-labelledby="comments-page-embed-title" hidden>
-              <h2 id="comments-page-embed-title">评论嵌入代码</h2>
-              <p class="hint">粘贴到站点「自定义代码 → Body 结尾」后重新发布。</p>
+              <h2 id="comments-page-embed-title">KinTalk 嵌入代码</h2>
+              <p class="hint">KinPage 0.3.0 可在站点设置启用 Nostr 评论并重新发布。其他静态网站请把下方脚本放在 HTTPS 文章正文后，每页一次。历史留言将保留在 KinPin。 <a href="https://kintalk.eachroot.org/zh/#guide" target="_blank" rel="noopener noreferrer">KinTalk 接入指南</a></p>
               <textarea id="comments-page-embed-code" readonly rows="4"></textarea>
               <div class="actions">
                 <button type="button" class="secondary compact" id="comments-page-embed-copy">复制代码</button>
@@ -752,7 +753,7 @@
                         <label for="brand-name">品牌名称</label>
                         <span class="char-counter" id="brand-name-counter">0/48</span>
                       </div>
-                      <input id="brand-name" type="text" maxlength="48" spellcheck="false" placeholder="Kinpin" aria-describedby="brand-name-error">
+                      <input id="brand-name" type="text" maxlength="48" spellcheck="false" placeholder="部署默认名称" aria-describedby="brand-name-error">
                       <p class="field-error" id="brand-name-error" hidden></p>
                     </div>
                     <div class="field">
@@ -803,7 +804,7 @@
                         <rect x="7" y="15" width="14" height="3" rx="1.5" fill="#ffffff" />
                       </svg>
                     </span>
-                    <strong id="brand-preview-name">Kinpin</strong>
+                    <strong id="brand-preview-name">{{.Name}}</strong>
                   </div>
                   <div class="brand-preview-body">
                     <span class="brand-preview-chip" id="brand-preview-hex">默认配色</span>
@@ -982,7 +983,7 @@
               <span data-hosted-pending></span>
             </dd>
           </div>
-          <div data-kinpin-hosted-row hidden><dt>Kinpin 托管网址</dt><dd><a data-kinpin-hosted target="_blank" rel="noopener noreferrer"></a></dd></div>
+          <div data-kinpin-hosted-row hidden><dt>托管网址</dt><dd><a data-kinpin-hosted target="_blank" rel="noopener noreferrer"></a></dd></div>
           <div><dt>上次检查</dt><dd><time data-last-checked></time><span data-check-pending></span></dd></div>
           <div class="path-row"><dt>正在提供的已核验版本</dt><dd><code data-current-path></code></dd></div>
           <div class="path-row" data-observed-row hidden><dt>最近发现的版本</dt><dd><code data-observed></code></dd></div>
@@ -1028,7 +1029,7 @@
                 <label>发布来源 <span class="required-mark" aria-hidden="true">*</span></label>
                 <input type="text" required maxlength="260" spellcheck="false" autocapitalize="none" data-edit-source>
                 <p class="field-error" data-source-error hidden></p>
-                <p class="field-consequence" data-source-warning hidden>更改发布来源会立即触发重新抓取核验，文章评论嵌入代码的 data-site 属性也会随之改变。</p>
+                <p class="field-consequence" data-source-warning hidden>更改发布来源会立即触发重新抓取核验。</p>
               </div>
               <div class="form-action-bar">
                 <button type="button" class="secondary" data-info-reset hidden>还原</button>
@@ -1060,7 +1061,7 @@
           <div class="site-settings-side">
             <section class="card token-panel" data-site-token-panel aria-labelledby="site-token-title" hidden>
               <div class="list-heading">
-                <div><h3 id="site-token-title">站点令牌</h3><p class="hint">用于 Kinpage 托管接入或站点 API。</p></div>
+                <div><h3 id="site-token-title">站点令牌</h3><p class="hint">用于 KinPage 托管接入或站点 API。</p></div>
                 <button type="button" class="secondary compact" data-site-token-toggle aria-expanded="false" aria-controls="site-token-row">查看令牌</button>
               </div>
               <div class="secret-row" id="site-token-row" data-site-token-row hidden>
@@ -1093,22 +1094,10 @@
               <h3>文章评论</h3>
               <a class="comments-jump" href="/console/comments" data-console-comments>前往评论管理页 →</a>
             </div>
-            <form data-comment-toggle>
-              <label class="switch-row">
-                <span class="switch-copy">
-                  <strong>开放文章评论</strong>
-                  <small class="hint">开启后生成嵌入脚本，读者提交的留言需审核后公开。</small>
-                </span>
-                <input type="checkbox" role="switch" class="toggle-switch">
-              </label>
-              <div class="actions">
-                <button type="submit" class="secondary">保存评论设置</button>
-                <p class="message" data-comment-state role="status"></p>
-              </div>
-            </form>
-            <div data-comment-embed hidden>
-              <p class="hint">粘贴到站点「自定义代码 → Body 结尾」后重新发布。</p>
-              <label>评论嵌入代码<textarea readonly rows="3" data-comment-code></textarea></label>
+            <div data-comment-embed>
+              <p class="message" data-comment-state role="status"></p>
+              <p class="hint">KinPage 0.3.0 可在站点设置启用 Nostr 评论并重新发布。其他静态网站请把下方脚本放在 HTTPS 文章正文后，每页一次。历史留言将保留在 KinPin。 <a href="https://kintalk.eachroot.org/zh/#guide" target="_blank" rel="noopener noreferrer">KinTalk 接入指南</a></p>
+              <label>KinTalk 嵌入代码<textarea readonly rows="3" data-comment-code></textarea></label>
               <button type="button" class="secondary" data-comment-copy>复制代码</button>
             </div>
             <div class="actions">

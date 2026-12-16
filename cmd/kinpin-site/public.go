@@ -58,6 +58,15 @@ const hreflang = `<link rel="alternate" hreflang="en" href="` + site + `" />
 var untranslated = regexp.MustCompile("[\\p{Han}，。！？、]")
 
 func writePages(src fs.FS, out, html string) error {
+	for _, name := range []string{"sitemap.xml", "robots.txt", "share.png"} {
+		data, err := fs.ReadFile(src, name)
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(filepath.Join(out, name), data, 0644); err != nil {
+			return err
+		}
+	}
 	en, err := englishReplacer()
 	if err != nil {
 		return err
@@ -95,6 +104,16 @@ func writePages(src fs.FS, out, html string) error {
 				return fmt.Errorf("untranslated text on public English site near %q", match)
 			}
 		}
+		cardTitle := "KinPin · IPFS site pinning"
+		if language == "zh-CN" {
+			cardTitle = "KinPin（邻存） · IPFS 站点固定"
+			page = strings.Replace(page, "<title>KinPin ·", "<title>KinPin（邻存） ·", 1)
+		}
+		card := `<meta property="og:title" content="` + cardTitle + `" />
+    <meta property="og:image" content="` + site + `share.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="` + site + suffix + `" />`
+		page = strings.Replace(page, "</title>", "</title>\n    "+card, 1)
 		page = strings.Replace(page, "</title>", "</title>\n    "+hreflang+"\n    "+`<link rel="canonical" href="`+site+suffix+`" />`, 1)
 		page = strings.Replace(page, `href="./home.css"`, `href="`+assets+`home.css"`, 1)
 		for _, group := range []string{"landing-desktop-account", "landing-mobile-controls"} {

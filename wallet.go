@@ -79,7 +79,7 @@ func (c walletChallenge) expiresAt() time.Time {
 func (c walletChallenge) message(origin *url.URL) string {
 	statement := "Sign in to manage your hosted sites."
 	if c.LinkAccountID != "" {
-		statement = "Link this wallet as a sign-in method for your Kinpin account."
+		statement = "Link this wallet as a sign-in method for your KinPin account."
 		if c.MergeAccounts {
 			statement += " If both accounts exist, merge their sign-in methods and site access."
 		}
@@ -191,7 +191,7 @@ func signatureMatches(address, message, signature string) bool {
 
 func (s *hostingHandler) walletOriginAllowed(w http.ResponseWriter, r *http.Request) bool {
 	if origin := r.Header.Get("Origin"); origin != "" && origin != s.cfg.baseURL.String() {
-		writeError(w, http.StatusForbidden, "wallet sign-in must use the Kinpin origin")
+		writeError(w, http.StatusForbidden, "wallet sign-in must use the KinPin origin")
 		return false
 	}
 	return true

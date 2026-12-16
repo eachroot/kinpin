@@ -17,7 +17,7 @@ const settingsErrors = {
 };
 const siteTokenErrors = {
   site_token_not_configured: '该站点尚未配置令牌。',
-  site_token_not_saved: '旧令牌尚未保存。用当前令牌在 Kinpage 查询一次站点状态，再回来查看。',
+  site_token_not_saved: '旧令牌尚未保存。用当前令牌在 KinPage 查询一次站点状态，再回来查看。',
   site_token_unavailable: '暂时无法读取站点令牌，请稍后再试。',
 };
 
@@ -449,7 +449,7 @@ export function renderSite(site, {
       update(payload);
       if (payload.source !== previousSource) {
         message(infoFeedback, payload.commentsEnabled
-          ? `${formatSavedTime()} · 正在核验新来源，请同步更新评论嵌入代码。`
+          ? `${formatSavedTime()} · 正在核验新来源。`
           : `${formatSavedTime()} · 已保存，正在核验新来源。`);
         check(false);
       } else {

@@ -75,6 +75,9 @@ func TestBrandSettingsRequireAdminAndPersist(t *testing.T) {
 				t.Errorf("%s did not safely render the saved brand", path)
 			}
 		}
+		if path == "/" && (strings.Contains(markup, "（邻存）") || strings.Contains(markup, "EachRoot（森邻）")) {
+			t.Error("default product labels leaked into a custom-branded homepage")
+		}
 		if path == "/admin" && res.Header().Get("X-Robots-Tag") != "noindex" {
 			t.Error("super administrator sign-in was indexable")
 		}

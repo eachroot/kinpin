@@ -2,11 +2,21 @@ import { renderSite, siteDisplayName } from './site.js';
 import { renderDirectory, renderOverview, siteHref } from './console.js';
 import { applyBrand, setupBrandEditor } from './brand.js';
 import { setupSocialEditor } from './social-admin.js';
-import { setupCommentsPage } from './comments-page.js';
+import { setupCommentsPage, kinTalkSnippet } from './comments-page.js';
 import { accountResult, setupAccountMethods, socialNames } from './account.js';
 import { bindCharCounter, bindTabGroup, setFieldError, validateSlugValue, validateSourceValue } from './form-kit.js';
 import { setupAdminActivation } from './admin-activation.js';
 import { activationReasonText, activationStatusText } from './quota-kit.js';
+
+const switchLocale = document.getElementById('locale-switch');
+const englishUI = document.documentElement.lang.startsWith('en');
+switchLocale.lang = englishUI ? 'zh' : 'en';
+switchLocale.textContent = englishUI ? '\u7b80\u4f53\u4e2d\u6587' : 'English';
+switchLocale.addEventListener('click', () => {
+  const secure = location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = 'kinpin_lang=' + (englishUI ? 'zh' : 'en') + '; Path=/; Max-Age=31536000; SameSite=Lax' + secure;
+  location.reload();
+});
 
 const THEME_KEY = 'kinpin-theme';
 function normalizeTheme(value) {
@@ -88,7 +98,7 @@ let restoringSession = true;
 let activationAccount = null;
 let activationAccountSeq = 0;
 
-const serviceName = () => document.body.dataset.serviceName || 'Kinpin';
+const serviceName = () => document.body.dataset.serviceName || 'KinPin';
 const activeCookieRef = () => (consolePage() === 'admin' ? (adminRef || socialRef) : (socialRef || adminRef));
 const brandEditor = setupBrandEditor({ api, message, onSave: brand => {
   applyBrand(brand);
@@ -145,7 +155,7 @@ const pageCopy = {
   detail: ['站点详情', ''],
   overview: ['概览', ''],
   directory: ['站点', ''],
-  comments: ['评论管理', '集中审核读者留言与配置评论开关。'],
+  comments: ['评论管理', '查看历史留言，为新文章接入 KinTalk。'],
   access: ['账号设置', ''],
   admin: ['超级管理员', ''],
 };
@@ -164,8 +174,8 @@ async function api(path, {
   const requestSession = sessionIdentity();
   const headers = { Accept: 'application/json' };
   if (authorization) headers.Authorization = authorization;
-  if (sessionRef) headers['X-Kinpin-Session'] = sessionRef;
-  if (walletReturn) headers['X-Kinpin-Wallet-Return'] = '1';
+  if (sessionRef) headers['X-KinPin-Session'] = sessionRef;
+  if (walletReturn) headers['X-KinPin-Wallet-Return'] = '1';
   if (data !== undefined) headers['Content-Type'] = 'application/json';
   let response;
   try {
@@ -194,7 +204,7 @@ async function api(path, {
   }
   const payload = response.status === 204 ? null : await response.json();
   if (requestSession !== sessionIdentity()) throw new Error('登录状态已变更，请重试。');
-  return { payload, isAdmin: response.headers.get('X-Kinpin-Access') === 'administrator' };
+  return { payload, isAdmin: response.headers.get('X-KinPin-Access') === 'administrator' };
 }
 
 function message(element, content, error = false) {
@@ -351,7 +361,6 @@ function showPage(focus = false, initialToken = '') {
       canViewToken: hasAccount(), initialToken, isAdmin: sessionIsAdmin,
       onUpdate(entry) {
         onSiteUpdate(entry);
-        showCommentEmbed(card, entry);
         document.title = siteDisplayName(entry) + ' · ' + serviceName();
       },
       onDelete: onSiteDelete,
@@ -482,18 +491,10 @@ async function copySecret(field, feedback, button) {
   }
 }
 
-function showCommentEmbed(card, site) {
-  card.querySelector('[data-comment-code]').value = '<script defer src="' + window.location.origin + '/comments.js" data-slug="' + site.slug
-    + '" data-site="' + site.source + '"></script>';
-}
-
 function bindComments(card, site) {
   const section = card.querySelector('[data-comments]');
   const part = name => section.querySelector('[data-comment-' + name + ']');
   const endpoint = '/api/v1/sites/' + encodeURIComponent(site.slug) + '/comments';
-  const form = part('toggle');
-  const checkbox = form.querySelector('input');
-  const save = form.querySelector('button');
   const code = part('code');
   const list = part('list');
   const filter = part('filter');
@@ -503,10 +504,6 @@ function bindComments(card, site) {
   let next = '';
   let busy = false;
 
-  function showEnabled(enabled) {
-    checkbox.checked = enabled;
-    part('embed').hidden = !enabled;
-  }
 
   function rowFor(comment) {
     const row = document.createElement('li');
@@ -581,8 +578,7 @@ function bindComments(card, site) {
     }
   }
 
-  showCommentEmbed(card, site);
-  showEnabled(Boolean(site.commentsEnabled));
+  code.value = kinTalkSnippet;
   const commentsJump = card.querySelector('[data-console-comments]');
   if (commentsJump) {
     commentsJump.href = '/console/comments?site=' + encodeURIComponent(site.slug);
@@ -600,29 +596,13 @@ function bindComments(card, site) {
       code.select();
     }
   });
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    save.disabled = checkbox.disabled = true;
-    try {
-      const { payload: updated } = await api(endpoint + '/settings', {
-        method: 'PUT', data: { enabled: checkbox.checked },
-      });
-      showEnabled(Boolean(updated.commentsEnabled));
-      onSiteUpdate(updated);
-      message(part('state'), '已保存评论设置。');
-    } catch (error) {
-      message(part('state'), error.message, true);
-    } finally {
-      save.disabled = checkbox.disabled = false;
-    }
-  });
   refresh.addEventListener('click', () => load());
   filter.addEventListener('change', () => load());
   more.addEventListener('click', () => load(next));
   card.addEventListener('site:tab', event => {
-    if (event.detail.tab === 'comments' && checkbox.checked && !list.childElementCount) load();
+    if (event.detail.tab === 'comments' && !list.childElementCount) load();
   });
-  if (card.dataset.activeTab === 'comments' && checkbox.checked) load();
+  if (card.dataset.activeTab === 'comments') load();
   if (site.telegramReviewAvailable) bindTelegramReview(card, section, endpoint + '/telegram');
 }
 

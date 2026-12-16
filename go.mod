@@ -1,4 +1,4 @@
-module kinpage-hosting
+module github.com/eachroot/kinpin
 
 go 1.25.7
 

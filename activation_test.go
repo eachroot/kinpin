@@ -67,7 +67,7 @@ func TestCustomerActivationUsesOneCodeAndIssuesScopedAccess(t *testing.T) {
 	}
 	do(http.MethodPost, api, adminAuth, `{"slug":"comments-blog","source":"example.eth"}`, http.StatusCreated)
 	do(http.MethodPost, api, adminAuth, `{"slug":"existing","source":"existing.eth"}`, http.StatusCreated)
-	if role := do(http.MethodGet, api, adminAuth, "", http.StatusOK).Header().Get("X-Kinpin-Access"); role != "administrator" {
+	if role := do(http.MethodGet, api, adminAuth, "", http.StatusOK).Header().Get("X-KinPin-Access"); role != "administrator" {
 		t.Fatalf("expected administrator role, got %q", role)
 	}
 	do(http.MethodPost, api+"/activation-codes", "", "", http.StatusUnauthorized)
@@ -116,7 +116,7 @@ func TestCustomerActivationUsesOneCodeAndIssuesScopedAccess(t *testing.T) {
 	}
 	var sites []siteView
 	if err := json.Unmarshal(listing.Body.Bytes(), &sites); err != nil || len(sites) != 1 || sites[0].Slug != "customer" ||
-		listing.Header().Get("X-Kinpin-Access") != "" {
+		listing.Header().Get("X-KinPin-Access") != "" {
 		t.Fatalf("unexpected customer listing: %s", listing.Body)
 	}
 	do(http.MethodGet, api+"/existing", customerAuth, "", http.StatusNotFound)

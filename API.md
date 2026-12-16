@@ -4,51 +4,27 @@
 
 ## API 地址和认证
 
-管理接口使用部署时设置的 `KINPAGE_HOSTING_BASE_URL`，本机默认是 `http://localhost:8790`。下文以这个地址为例，远程对接请使用部署者提供的 HTTPS 地址。
+管理接口使用部署时设置的 `KINPIN_BASE_URL`，本机默认是 `http://localhost:8790`。下文以这个地址为例，远程对接请使用部署者提供的 HTTPS 地址。
 
 官方服务在 `https://kinpin.eachroot.com` 提供登录、控制台和管理 API。发布端通过 `wss://kinpin.eachroot.com/` 直连 IPFS 节点。托管和快照地址以接口返回的 `url` 为准。
 
 客户端直接连接管理 API 并提供站点令牌。切换服务时先核对主机名，禁止自动向其他主机转发凭据。
 
-发布客户端使用 `Authorization: Bearer <token>` 访问管理接口。钱包挑战和验签接口用于取得客户会话令牌。KinPin 网页支持 Google 和 GitHub 登录，使用浏览器会话。公开评论读写接口接受匿名请求。JSON 请求使用 `Content-Type: application/json`，响应使用 UTF-8。
+发布客户端使用 `Authorization: Bearer <token>` 访问管理接口。钱包挑战和验签接口用于取得客户会话令牌。KinPin 网页支持 Google 和 GitHub 登录，使用浏览器会话。官方服务已停用匿名评论投稿。JSON 请求使用 `Content-Type: application/json`，响应使用 UTF-8。
 
-- 服务端的 `KINPAGE_HOSTING_TOKEN` 是管理员令牌，允许登记站点、管理全部站点、签发开通码和发放客户令牌。
+- 服务端的 `KINPIN_TOKEN` 是管理员令牌，允许登记站点、管理全部站点、签发开通码和发放客户令牌。
 - 客户令牌只允许读取、同步和配置获授权的一个站点。浏览器设置页和 KinPage 都可以使用该令牌。
 - 钱包会话可以管理该账号关联的站点。登记新站点使用账号自助额度或有效开通码。
 
-## 文章评论
+## 评论与历史留言
 
-本节记录 KinPin 内置评论接口。接入 Nostr 评论请参阅 [KinTalk](https://github.com/eachroot/kintalk) 和 [KinTalk-kit](https://github.com/eachroot/kintalk-kit)。
+新文章请使用 [KinTalk 接入指南](https://kintalk.eachroot.org/zh/#guide)。KinPage 0.3.0 可以随站发布本地脚本。其他静态网站可以在文章正文末尾加入一次下面的标记。
 
-公开评论与管理端共用 KinPin 的服务地址。评论归属由已登记的站点标识、固定来源和文章 ID 确定。管理端沿用站点的现有授权范围。
+```html
+<script src="https://cdn.eachroot.com/kintalk/v1/comments.js" defer></script>
+```
 
-| 方法与路径 | 用途 |
-| --- | --- |
-| `GET /comments.js` | 加载文章评论组件，提供 `data-slug` 和 `data-site` |
-| `GET /api/v1/comments/{slug}/{source}/{article}` | 获取已公开评论，最新提交在前 |
-| `POST /api/v1/comments/{slug}/{source}/{article}` | 接收匿名留言并返回 HTTP 202 |
-| `OPTIONS /api/v1/comments/{slug}/{source}/{article}` | 浏览器跨域预检 |
-| `PUT /api/v1/sites/{slug}/comments/settings` | 通过 JSON 字段 `enabled` 开启或关闭评论 |
-| `GET /api/v1/sites/{slug}/comments` | 通过 `status` 筛选待审、公开或隐藏的留言 |
-| `PUT /api/v1/sites/{slug}/comments/{id}` | 通过 JSON 字段 `status` 批准公开或隐藏留言 |
-
-投稿使用 JSON，提供 UUID 格式的 `id`、可选 `name` 和正文 `body`。昵称最多 40 个字符，正文最多 800 个字符。同一个投稿 ID 可用相同的内容安全重试。管理端的查询状态为 `pending`、`approved` 或 `hidden`，审核操作接收 `approved` 或 `hidden`。列表每页最多返回 50 条，响应包括 `comments` 数组和可选的 `before` 游标。每个站点每分钟可接收 20 条新留言，待审核队列上限为 250 条。
-
-审核请求可带 `expectedStatus`。当当前状态与预期不符且还未达到目标状态时，返回 HTTP 409，附带错误码 `comment_status_changed` 和当前 `status`。
-
-站点响应的 `telegramReviewAvailable` 表示可打开 Telegram 设置。下列接口使用现有站点授权。设置接口返回 `canConfigureBot`、可选的 `botUsername`、`sharedBot`、`channel` 和 `pairing`，以及 `failedDeliveries`。Bot 令牌是写入字段。
-
-| 方法与路径 | 用途 |
-| --- | --- |
-| `GET /api/v1/sites/{slug}/comments/telegram` | 查看 Bot、频道、审核人、配对和失败通知 |
-| `PUT /api/v1/sites/{slug}/comments/telegram/bot` | 用 JSON 中的 `token` 保存本站 Bot 并注册独立 Webhook |
-| `DELETE /api/v1/sites/{slug}/comments/telegram/bot` | 移除本站 Bot 和频道绑定 |
-| `POST /api/v1/sites/{slug}/comments/telegram/pair` | 生成限时绑定命令，返回在 `pairing.command`。绑定公开频道时传 `{"publicChannel":"@频道用户名"}` |
-| `PUT /api/v1/sites/{slug}/comments/telegram/reviewers` | 保存 `reviewerIds`，每个值为十进制字符串 |
-| `POST /api/v1/sites/{slug}/comments/telegram/retry` | 重新排队处理失败的频道发送或更新 |
-| `DELETE /api/v1/sites/{slug}/comments/telegram` | 清除绑定及待投递任务，使频道里的旧按钮失效 |
-
-Telegram 向 `POST /api/v1/integrations/telegram/webhook/{slug}/{botId}` 投递本站的 `channel_post` 和 `callback_query`。入口验证该 Bot 的 `X-Telegram-Bot-Api-Secret-Token`。实例级共享 Bot 使用原有的 `POST /api/v1/integrations/telegram/webhook`。 [Telegram Bot API](https://core.telegram.org/bots/api#setwebhook)
+官方入口已停用旧评论脚本和匿名投稿，HTTP 状态为 410。KinPin 的历史留言仍可在工作台按原站点权限查看和审核。新留言由 KinTalk 保存为 Nostr 签名事件，历史匿名留言不会变成签名事件。请勿把站点令牌放到文章中。
 
 ## 接口一览
 
@@ -147,11 +123,11 @@ Content-Type: application/json
 | `POST /api/v1/sites/claim` | 登录后提交 `{"token":"<站点令牌>"}`，将该站点授权给当前账号 |
 | `DELETE /api/v1/sites/{slug}/social/{provider}` | 兼容旧客户端，用于撤销一个独立社交账号在此站点的授权。账号有多种登录方式时返回 `409 account_identity_linked` |
 
-浏览器会话有效期为 8 小时。使用会话的写请求须来自 KinPin 的相同 Origin，并通过 `X-Kinpin-Session` 提供当前会话的 `ref`。
+浏览器会话有效期为 8 小时。使用会话的写请求须来自 KinPin 的相同 Origin，并通过 `X-KinPin-Session` 提供当前会话的 `ref`。
 
 ### 账号设置
 
-钱包和社交平台绑定到 KinPin 账号。站点按账号授权。登录方式通过账号接口读取，使用社交会话时须同时提供 `X-Kinpin-Session`。
+钱包和社交平台绑定到 KinPin 账号。站点按账号授权。登录方式通过账号接口读取，使用社交会话时须同时提供 `X-KinPin-Session`。
 
 | 方法和路径 | 功能 |
 | --- | --- |
@@ -225,7 +201,7 @@ Content-Type: application/json
 
 调用 `POST /api/v1/sites/example/sync` 时，请求体留空。返回 `202 Accepted` 表示已将站点加入检查队列。用 `GET /api/v1/sites/example` 读取检查结果。
 
-服务也会定期检查各站点，默认间隔约一分钟，可用 `KINPAGE_HOSTING_CHECK_INTERVAL` 调整。单次检查默认最长三分钟，由 `KINPAGE_HOSTING_SYNC_TIMEOUT` 配置，排队时间另计。
+服务也会定期检查各站点，默认间隔约一分钟，可用 `KINPIN_CHECK_INTERVAL` 调整。单次检查默认最长三分钟，由 `KINPIN_SYNC_TIMEOUT` 配置，排队时间另计。
 
 以下是 `GET /api/v1/sites/example` 的示例响应。
 
@@ -302,7 +278,7 @@ Content-Type: application/json
 
 使用 `false` 关闭。相同请求可以重试。服务已接入公共网关，且站点来源是可用的单级 `.eth` 名称时，返回的站点对象会包含 `gateway`。例如 `{"url":"https://example.gateway.example/","enabled":true}`。同一个 ENS 名称可以在一个托管站点启用。
 
-`enabled` 表示设置已保存。原地址在 ENS 的内容记录与已核验版本的来源一致时由 KinPin 提供快照，响应头 `X-Kinpin-Snapshot` 包含快照 ID。开关关闭、尚无匹配的已核验版本或服务暂时不可达时，公共网关继续按当前 ENS 记录解析。托管网址和快照网址可以独立使用。
+`enabled` 表示设置已保存。原地址在 ENS 的内容记录与已核验版本的来源一致时由 KinPin 提供快照，响应头 `X-KinPin-Snapshot` 包含快照 ID。开关关闭、尚无匹配的已核验版本或服务暂时不可达时，公共网关继续按当前 ENS 记录解析。托管网址和快照网址可以独立使用。
 
 ### 删除站点
 
@@ -312,7 +288,7 @@ Content-Type: application/json
 
 管理员、关联钱包或关联社交账号可以调用 `PUT /api/v1/sites/{slug}/access`，请求为 `{"token":"kp_<base64url>"}`。使用 32 个密码学随机字节，以无填充的 base64url 编码并加前缀 `kp_`。每个站点有一个客户令牌，可以用相同请求重试。更换令牌后旧令牌失效，传 `{"token":""}` 撤销。KinPin 使用 SHA-256 摘要验证客户端令牌，并加密保存可供查看的副本。
 
-同一授权范围内可以调用 `GET /api/v1/sites/{slug}/access` 读取 `{"token":"kp_…"}`。使用浏览器会话时须提供当前的 `X-Kinpin-Session`。响应禁止缓存。旧版只有摘要的令牌在客户端下次成功使用后自动补存。未配置令牌时返回 `404 site_token_not_configured`，旧令牌尚未补存时返回 `404 site_token_not_saved`。
+同一授权范围内可以调用 `GET /api/v1/sites/{slug}/access` 读取 `{"token":"kp_…"}`。使用浏览器会话时须提供当前的 `X-KinPin-Session`。响应禁止缓存。旧版只有摘要的令牌在客户端下次成功使用后自动补存。未配置令牌时返回 `404 site_token_not_configured`，旧令牌尚未补存时返回 `404 site_token_not_saved`。
 
 可以在 PowerShell 中按下列方式为已登记的站点生成并设置令牌。将 `$siteToken` 安全交给客户。
 

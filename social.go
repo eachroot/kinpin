@@ -99,7 +99,7 @@ type socialAuth struct {
 	overrides      map[string]socialProviderRecord
 	providers      map[string]oauth2.Config
 	googleVerifier *oidc.IDTokenVerifier
-	mu             sync.Mutex
+	mu             *sync.Mutex
 	flows          map[string]socialFlow
 	sessions       map[string]socialSession
 }
@@ -117,7 +117,7 @@ func readSocialConfig(origin *url.URL) (map[string]oauthCredentials, error) {
 			return nil, fmt.Errorf("configure both %sCLIENT_ID and %sCLIENT_SECRET", prefix, prefix)
 		}
 		if origin.Scheme != "https" && origin.Hostname() != "localhost" {
-			return nil, errors.New("social sign-in requires an HTTPS Kinpin origin or localhost")
+			return nil, errors.New("social sign-in requires an HTTPS KinPin origin or localhost")
 		}
 		configured[name] = oauthCredentials{id: id, secret: secret}
 	}
@@ -126,6 +126,7 @@ func readSocialConfig(origin *url.URL) (map[string]oauthCredentials, error) {
 
 func newSocialAuth(cfg config) *socialAuth {
 	a := &socialAuth{
+		mu:      new(sync.Mutex),
 		baseURL: cfg.baseURL,
 		file:    cfg.socialFile,
 		client: &http.Client{
@@ -477,7 +478,7 @@ func (a *socialAuth) githubUserID(ctx context.Context, token *oauth2.Token) (int
 	}
 	req.Header.Set("Authorization", "Bearer "+token.AccessToken)
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "Kinpin")
+	req.Header.Set("User-Agent", "KinPin")
 	res, err := a.client.Do(req)
 	if err != nil {
 		return 0, err
@@ -550,13 +551,13 @@ func (s *hostingHandler) socialOptions(w http.ResponseWriter, r *http.Request) {
 
 func (s *hostingHandler) socialLogout(w http.ResponseWriter, r *http.Request) {
 	if r.Header.Get("Origin") != s.cfg.baseURL.String() {
-		writeError(w, http.StatusForbidden, "sign out from the Kinpin origin")
+		writeError(w, http.StatusForbidden, "sign out from the KinPin origin")
 		return
 	}
 	a := s.social
 	a.mu.Lock()
 	key := s.readSocialCookie(r, "social-session")
-	if current, ok := a.sessions[key]; ok && current.expiresAt.After(time.Now()) && r.Header.Get("X-Kinpin-Session") != current.ref {
+	if current, ok := a.sessions[key]; ok && current.expiresAt.After(time.Now()) && r.Header.Get("X-KinPin-Session") != current.ref {
 		a.mu.Unlock()
 		writeError(w, http.StatusUnauthorized, "social session has changed")
 		return

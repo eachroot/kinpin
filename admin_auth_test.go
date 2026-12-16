@@ -138,7 +138,7 @@ func TestSocialSettingsPersistenceAndLiveReload(t *testing.T) {
 	socialSess := h.social.sessions[socialCookie.Value]
 	req := httptest.NewRequest(http.MethodGet, socialTestOrigin+"/api/v1/admin/social", nil)
 	req.Header.Set("Origin", socialTestOrigin)
-	req.Header.Set("X-Kinpin-Session", socialSess.ref)
+	req.Header.Set("X-KinPin-Session", socialSess.ref)
 	req.AddCookie(cookie)
 	req.AddCookie(socialCookie)
 	rec := httptest.NewRecorder()

@@ -191,7 +191,7 @@ export function setupAccountMethods({ api, message, copySecret, sessionIdentity,
 
   for (const button of controls) {
     button.addEventListener('click', () => {
-      if (!window.confirm('如果另一种登录方式已有 Kinpin 账号，关联后双方的登录方式都能管理两个账号原有的站点。继续吗？')) return;
+      if (!window.confirm('如果另一种登录方式已关联本站账号，关联后双方的登录方式都能管理两个账号原有的站点。继续吗？')) return;
       const provider = button.dataset.linkIdentity;
       update(async () => {
         if (provider === 'wallet') {
