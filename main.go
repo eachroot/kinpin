@@ -63,10 +63,6 @@ func main() {
 }
 
 func run(cfg config) error {
-	management, err := cfg.managementOrigin()
-	if err != nil {
-		return err
-	}
 	if err := os.MkdirAll(filepath.Dir(cfg.stateFile), 0o700); err != nil {
 		return err
 	}
@@ -117,7 +113,7 @@ func run(cfg config) error {
 		}
 	}
 	server := &http.Server{
-		Addr: cfg.listen, Handler: handler.withManagementOrigin(management, transport),
+		Addr: cfg.listen, Handler: handler,
 		ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 20 * time.Second,
 		IdleTimeout: 60 * time.Second, MaxHeaderBytes: 32 * 1024,
 	}

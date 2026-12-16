@@ -16,7 +16,7 @@ import (
 
 func TestCustomerActivationUsesOneCodeAndIssuesScopedAccess(t *testing.T) {
 	const admin = "an-administrator-testing-token-32"
-	const origin = "https://pin.ethna.me"
+	const origin = "https://kinpin.eachroot.com"
 	const api = origin + "/api/v1/sites"
 	const address = "0x0000000000000000000000000000000000004321"
 	key := "kp_" + base64.RawURLEncoding.EncodeToString([]byte(strings.Repeat("b", 32)))
