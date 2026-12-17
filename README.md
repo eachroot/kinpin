@@ -22,7 +22,7 @@ Readers can open your site even when your publishing computer is off. KinPin fol
 3. **[Open your site](https://kinpin.eachroot.com/console/sites).** Check the source. For automatic sync in KinPage, copy the site token privately. Under **Site Settings → External Services → KinPin**, enter `https://kinpin.eachroot.com`, the slug and its matching token. Other tools can request a sync or wait for the next scheduled check.
 4. **[Verify the new version](https://docs.eachroot.org/kinpin/verify.html).** Compare the verified root CID and any subdirectory with the original path. Open the snapshot and check the new article and an image. Then open the public site with the publishing computer offline.
 
-[Full setup guide](https://docs.eachroot.org/kinpin/connect.html) · [Manage sites](https://kinpin.eachroot.com/console/sites) · [Manage account access](https://kinpin.eachroot.com/console/access)
+[Full setup guide](https://docs.eachroot.org/kinpin/connect.html) · [Console overview](https://kinpin.eachroot.com/console) · [Manage sites](https://kinpin.eachroot.com/console/sites) · [Manage account access](https://kinpin.eachroot.com/console/access)
 
 ### Which address should I share?
 
@@ -31,7 +31,7 @@ Readers can open your site even when your publishing computer is off. KinPin fol
 | Hosted site, `https://<slug>--pin.ethna.me/` | The latest verified version at a stable address |
 | Snapshot, `https://<slug>--<snapshot-id>--pin.ethna.me/` | One specific version while retained. Copy the exact link from the console. The snapshot ID differs from the root CID. |
 
-Eligible single-label ENS names can also [serve a verified snapshot through Ethna Gateway](OPERATIONS.md#serve-a-snapshot-through-ethna-gateway). Native IPNS sites can use the hosted and snapshot URLs directly. Share only the public link. Keep the site token private.
+<a name="在原来的公共网关地址打开托管站点"></a>Eligible single-label ENS names can also [serve a verified snapshot through Ethna Gateway](OPERATIONS.md#serve-a-snapshot-through-ethna-gateway). Native IPNS sites can use the hosted and snapshot URLs directly. Share only the public link. Keep the site token private.
 
 <a name="查看状态和触发检查"></a>
 
@@ -63,38 +63,29 @@ Send `Authorization: Bearer <site-token>` to the management origin, `https://kin
 - `GET /api/v1/sites/{slug}` returns the public `url`, latest `observed` path and verified `current` snapshot. Wait for `current.path` to match the published path, including any subdirectory. `observed` can change before verification completes.
 - `current.cid` identifies the verified root. `current.url` opens that snapshot and `snapshots[].url` lists retained versions.
 
-[API guide](https://docs.eachroot.org/developers/api.html) · [Full HTTP reference in Chinese](API.md) · [Local registration example](OPERATIONS.md#register-a-site-locally)
+[API guide](https://docs.eachroot.org/developers/api.html) · [Full HTTP reference in Chinese](API.md) · <a name="管理员通过接口登记"></a>[Register a site as an administrator](OPERATIONS.md#register-a-site-locally)
 
 <a name="服务器配置"></a>
-<a name="本地启动"></a>
-<a name="保留已有数据升级"></a>
-<a name="sqlite-站点状态"></a>
 
 ## Server configuration
 
-**Existing installation?** [Identify and back up both volumes before upgrading](OPERATIONS.md#upgrade-with-existing-data). Changing the Compose project name can start a new instance with empty volumes.
+<a name="保留已有数据升级"></a>**Existing installation?** [Identify and back up both volumes before upgrading](OPERATIONS.md#upgrade-with-existing-data). Changing the Compose project name can start a new instance with empty volumes.
 
-- [Start a new instance with Docker Compose](OPERATIONS.md#start-a-new-instance) and [configure DNS, HTTPS and Kubo](OPERATIONS.md#configure-the-server).
-- [Back up SQLite, keys and pinned data](OPERATIONS.md#state-and-recovery) or [deploy the official gateway configuration](OPERATIONS.md#official-service-deployment).
-
-<a name="前端设计预览"></a>
-<a name="超级管理员与品牌"></a>
-<a name="启用-google-和-github-登录"></a>
-<a name="管理员通过接口登记"></a>
-<a name="官方服务与公开站点部署"></a>
-<a name="在原来的公共网关地址打开托管站点"></a>
-
-- [Preview the UI](OPERATIONS.md#preview-the-ui), [configure branding](OPERATIONS.md#admin-and-branding) or [enable social sign-in](OPERATIONS.md#google-and-github-sign-in).
+- <a name="本地启动"></a>[Start a new instance with Docker Compose](OPERATIONS.md#start-a-new-instance) and [configure DNS, HTTPS and Kubo](OPERATIONS.md#configure-the-server).
+- <a name="sqlite-站点状态"></a>[Back up SQLite, keys and pinned data](OPERATIONS.md#state-and-recovery).
+- <a name="官方服务与公开站点部署"></a>[Deploy the official gateway configuration](OPERATIONS.md#official-service-deployment) using the existing service volumes.
+- <a name="前端设计预览"></a>[Preview the UI](OPERATIONS.md#preview-the-ui), <a name="超级管理员与品牌"></a>[configure branding](OPERATIONS.md#admin-and-branding) or <a name="启用-google-和-github-登录"></a>[enable Google and GitHub sign-in](OPERATIONS.md#google-and-github-sign-in).
 - [Manage accounts, tokens and site deletion](OPERATIONS.md#accounts-and-site-access). Deleting a registration removes its history but leaves pinned content in Kubo.
 
 <a name="在文章页开放评论"></a>
-<a name="在-telegram-频道审核"></a>
 
 ## Comments on your site
 
-Use [KinTalk](https://github.com/eachroot/kintalk) for new discussions. [Enable comments in KinPage](https://docs.eachroot.org/kintalk/kinpage.html) or [embed KinTalk-kit](https://docs.eachroot.org/kintalk/embed.html) once in your article template.
+Use [KinTalk](https://github.com/eachroot/kintalk) for new discussions. [Enable comments in KinPage](https://docs.eachroot.org/kintalk/kinpage.html) or [embed KinTalk-kit](https://docs.eachroot.org/kintalk/embed.html) once in your article template. [KinTalk-kit source](https://github.com/eachroot/kintalk-kit)
 
-The [official KinPin proxy](deploy/00-kinpin.conf) returns HTTP `410` for `/comments.js`, `/comments.css` and `/api/v1/comments/`. Authorized users can still view and moderate historical comments in the console. Those messages do not become signed Nostr events. The [legacy widget and Telegram review instructions](OPERATIONS.md#legacy-comments-on-self-hosted-instances) apply only to self-hosted installations that still serve the old endpoints.
+The [official KinPin proxy](deploy/00-kinpin.conf) returns HTTP `410` for `/comments.js`, `/comments.css` and `/api/v1/comments/`. Authorized users can still view and moderate historical comments in the console. Those messages do not become signed Nostr events.
+
+Only self-hosted installations that still serve the old endpoints can use the [legacy widget](OPERATIONS.md#legacy-comments-on-self-hosted-instances) and <a name="在-telegram-频道审核"></a>[review comments in Telegram](OPERATIONS.md#review-in-a-telegram-channel).
 
 <a name="实现参考"></a>
 
