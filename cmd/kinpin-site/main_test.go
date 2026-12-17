@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -16,6 +17,19 @@ func TestPublicSite(t *testing.T) {
 	}
 	if err := build(src, out); err == nil {
 		t.Fatal("must refuse to publish a directory containing stale files")
+	}
+	ico, err := os.ReadFile(filepath.Join(out, "favicon.ico"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.HasPrefix(ico, []byte{0, 0, 1, 0, 4, 0}) || len(ico) <= 6+4*16 {
+		t.Fatal("expected a root ICO with four image entries")
+	}
+	for i, size := range []byte{16, 32, 48, 64} {
+		entry := ico[6+16*i:]
+		if entry[0] != size || entry[1] != size {
+			t.Errorf("missing %dx%d favicon", size, size)
+		}
 	}
 	for _, name := range []string{"console.js", "admin-activation.js", "settings.css", "brand.html", "index.js"} {
 		if _, err := os.Stat(filepath.Join(out, name)); !os.IsNotExist(err) {
@@ -77,6 +91,11 @@ func TestLocales(t *testing.T) {
 		}
 		if lang == "zh-CN" && !strings.Contains(string(html), "IPFS 站点固定") {
 			t.Error("missing Chinese page")
+		}
+		fallback := `<link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48 64x64" href="` + prefix + `favicon.ico"`
+		preferred := `<link rel="icon" type="image/svg+xml" sizes="any" href="` + prefix + `assets/kinpin.svg"`
+		if i, j := strings.Index(string(html), fallback), strings.Index(string(html), preferred); i < 0 || j <= i {
+			t.Errorf("%s must link the ICO fallback before the preferred SVG", lang)
 		}
 		for _, part := range []string{
 			`<html lang="` + lang + `"`, `rel="canonical" href="` + site + dir + `"`,

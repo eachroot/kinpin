@@ -20,6 +20,9 @@ var translations []byte
 //go:embed public.css
 var publicStyles []byte
 
+//go:embed favicon.ico
+var favicon []byte
+
 func normalizeNewlines(s string) string {
 	return strings.ReplaceAll(s, "\r\n", "\n")
 }
@@ -58,6 +61,9 @@ const hreflang = `<link rel="alternate" hreflang="en" href="` + site + `" />
 var untranslated = regexp.MustCompile("[\\p{Han}，。！？、]")
 
 func writePages(src fs.FS, out, html string) error {
+	if err := os.WriteFile(filepath.Join(out, "favicon.ico"), favicon, 0644); err != nil {
+		return err
+	}
 	for _, name := range []string{"sitemap.xml", "robots.txt", "share.png"} {
 		data, err := fs.ReadFile(src, name)
 		if err != nil {
@@ -115,6 +121,10 @@ func writePages(src fs.FS, out, html string) error {
     <meta property="og:url" content="` + site + suffix + `" />`
 		page = strings.Replace(page, "</title>", "</title>\n    "+card, 1)
 		page = strings.Replace(page, "</title>", "</title>\n    "+hreflang+"\n    "+`<link rel="canonical" href="`+site+suffix+`" />`, 1)
+		// Keep the SVG last so browsers that support both icons prefer it.
+		page = strings.Replace(page, `<link rel="icon" `,
+			`<link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48 64x64" href="`+assets+`favicon.ico" />`+"\n    "+
+				`<link rel="icon" type="image/svg+xml" sizes="any" `, 1)
 		page = strings.Replace(page, `href="./home.css"`, `href="`+assets+`home.css"`, 1)
 		for _, group := range []string{"landing-desktop-account", "landing-mobile-controls"} {
 			tag := `<div class="` + group + `">`
