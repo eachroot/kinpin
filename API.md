@@ -35,7 +35,7 @@
 | `POST /api/v1/sites/activation-codes` | `201`，开通码和有效期 | 管理员签发一个开通码 |
 | `POST /api/v1/sites/wallet/challenge` | `200`，消息和验签凭据 | 获取一次性钱包登录挑战 |
 | `POST /api/v1/sites/wallet/verify` | `200`，地址和会话令牌 | 提交钱包签名 |
-| `GET /api/v1/sites` | `200`，站点对象数组 | 列出当前登录可查看的站点，按 `slug` 排序 |
+| `GET /api/v1/sites` | `200`，站点对象数组 | 列出当前账号有权查看的站点，按 `slug` 排序 |
 | `GET /api/v1/sites/{slug}` | `200`，站点对象 | 查看状态、当前快照和历史快照 |
 | `POST /api/v1/sites/{slug}/sync` | `202`，站点对象 | 把一次版本检查加入队列 |
 | `PUT /api/v1/sites/{slug}/settings` | `200`，站点对象 | 更改显示名称、发布来源或公共网关设置 |
@@ -45,7 +45,7 @@
 | `GET /api/v1/admin/brand` | `200`，品牌设置 | 用管理员令牌读取当前名称、主色、标志和图标地址 |
 | `PUT /api/v1/admin/brand` | `200`，品牌设置 | 用管理员令牌保存品牌 |
 
-所有管理请求发往 API 地址的主机名。托管与快照网址使用独立的子域名，可直接用浏览器打开，无需附带令牌。
+所有管理请求都发给 API 地址中指定的主机。托管与快照网址使用独立的子域名，可直接用浏览器打开，无需附带令牌。
 
 ## 登记站点
 
@@ -71,7 +71,7 @@ Content-Type: application/json
 - 同一 `slug` 和同一规范化 `source` 重复提交返回 `200 OK`，包含现有记录。遇到网络超时，可以用相同参数重试。
 - 同一 `slug` 已绑定另一个来源时返回 `409 Conflict`。请选择其他 `slug`，或使用原先登记的来源。
 
-典型缩略响应如下。首个快照通过核验前，`current` 字段省略。
+下面是响应示例，省略了部分字段。首个快照通过核验前，`current` 字段省略。
 
 ```json
 {
@@ -107,7 +107,7 @@ Content-Type: application/json
 ### 钱包登录与关联
 
 1. 调用 `POST /api/v1/sites/wallet/challenge`，提交 `address` 和十进制字符串 `chainId`。响应包含 Sign-In with Ethereum `message` 和 `ticket`。
-2. 通过钱包对原样消息执行 `personal_sign`，调用 `POST /api/v1/sites/wallet/verify` 提交 `ticket` 和 `signature`。链下挑战在 5 分钟内有效，且每个挑战仅可验签一次。成功响应中的 `token` 是有效期 8 小时的钱包会话。
+2. 用钱包调用 `personal_sign` 对收到的消息原文签名，调用 `POST /api/v1/sites/wallet/verify` 提交 `ticket` 和 `signature`。链下挑战在 5 分钟内有效，且每个挑战仅可验签一次。成功响应中的 `token` 是有效期 8 小时的钱包会话。
 3. 用 `Authorization: Bearer <钱包会话令牌>` 查看该账号管理的站点，或自助登记。兼容接口 `PUT /api/v1/sites/{slug}/wallet` 接受 `{"walletSession":"<钱包会话令牌>"}`，由该站点的令牌或管理员会话授权。
 
 当前验签支持普通 Ethereum 账户的签名恢复。[Sign-In with Ethereum 标准](https://eips.ethereum.org/EIPS/eip-4361)
@@ -179,9 +179,9 @@ Content-Type: application/json
 | `storage_transfer_limit` | 此版本超过单次拉取限制 |
 | `storage_node_capacity` | 托管节点剩余容量不足 |
 | `storage_quota_unavailable` | 限额同步暂不可用，请联系管理员 |
-| `storage_accounting_pending` | 既有快照正在等待完整的用量核算 |
+| `storage_accounting_pending` | 已有快照的存储用量尚未统计完 |
 
-容量不足时，已核验版本继续访问。同步请求仍返回 `202` 表示已排队，随后读取站点详情查看结果。删站点立即返还站点名额，保留的固定内容仍计入存储。
+存储空间不足时，仍可访问已核验的版本。同步请求仍返回 `202` 表示已排队，随后读取站点详情查看结果。删站点立即返还站点名额，保留的固定内容仍计入存储。
 
 ### 超级管理员
 
@@ -246,7 +246,7 @@ Content-Type: application/json
 | `lastChecked` | string，可省略 | 最近一次检查完成的 UTC 时间，使用 RFC 3339 |
 | `observed` | string，可省略 | 最近一次检查解析出的 `/ipfs/<CID>[/子目录]`。解析失败时省略。 |
 | `lastError` | string，可省略 | 最近一次检查失败的技术信息，可用于排查 |
-| `current` | 对象，可省略 | 正在提供的已核验快照。首个快照完成前省略。 |
+| `current` | 对象，可省略 | 当前对外提供的快照，已通过核验。首个快照完成前省略。 |
 | `snapshots` | 对象数组 | 所有已核验快照，按首次收录顺序排列，首次核验前为 `[]` |
 
 快照对象含 `id`、`cid`、`path`、`verifiedAt` 和 `url`，类型均为字符串。`cid` 是 IPFS 根 CID，`path` 还可能包含子目录。`verifiedAt` 是该快照首次通过核验的 UTC 时间，使用 RFC 3339。`id` 由服务端生成，打开指定版本时直接使用返回的快照 `url`。
@@ -257,7 +257,7 @@ Content-Type: application/json
 | --- | --- | --- |
 | `pending` | 尚无首轮检查结果 | 等待同步 |
 | `syncing` | 正在排队或检查 | 正在同步 |
-| `ready` | 最近一次检查成功，已有快照 | 托管可访问 |
+| `ready` | 最近一次检查成功，已有快照 | 托管站点可访问 |
 | `degraded` | 最近一次检查失败，保留了已核验的快照 | 旧版可访问，更新待处理 |
 | `error` | 最近一次检查失败，还没有可供访问的快照 | 同步失败，可重试 |
 
