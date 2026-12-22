@@ -45,7 +45,7 @@ export const storageErrorMessages = Object.freeze({
   storage_transfer_limit: '此版本超过单次拉取限制',
   storage_node_capacity: '托管节点剩余容量不足',
   storage_quota_unavailable: '限额同步暂不可用，请联系管理员',
-  storage_accounting_pending: '既有快照正在等待完整的用量核算',
+  storage_accounting_pending: '已有快照的存储用量尚未统计完',
 });
 
 export function isStorageErrorCode(code) {

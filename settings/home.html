@@ -6,7 +6,7 @@
     <meta name="theme-color" content="{{.ThemeColor}}" />
     <meta
       name="description"
-      content="{{.Name}} 固定已发布的 ENS 或 IPNS 站点。文章和站内图片随整站保存，新版核验通过后再切换。"
+      content="{{.Name}} 固定已发布的 ENS 或 IPNS 站点。整站内容会一并保存，包括文章和站内图片。新版通过核验后，读者才会看到更新。"
     />
     <title>{{.Name}}{{if .DefaultName}}（邻存）{{end}} · IPFS 站点固定</title>
     <link rel="icon" href="{{.IconURL}}" />
@@ -66,7 +66,7 @@
                       ><span class="landing-nav-icon"
                         ><svg class="icon" width="28" height="28" aria-hidden="true">
                           <use href="/assets/landing/icons.svg#gateways"></use></svg></span
-                      ><span><strong>公共网关</strong><small>让原有网关网址读取固定版本</small></span></a
+                      ><span><strong>公共网关</strong><small>用原来的网关网址访问已固定的版本</small></span></a
                     >
                   </div>
                   <div class="landing-nav-group">
@@ -75,7 +75,7 @@
                       ><span class="landing-nav-icon"
                         ><svg class="icon" width="28" height="28" aria-hidden="true">
                           <use href="/assets/landing/icons.svg#cdn"></use></svg></span
-                      ><span><strong>历史快照</strong><small>打开某次已核验的发布</small></span></a
+                      ><span><strong>历史快照</strong><small>查看已核验的历史快照</small></span></a
                     ><a class="landing-nav-link" href="https://github.com/eachroot/kinpin/blob/main/API.md"
                       ><span class="landing-nav-icon"
                         ><svg class="icon" width="28" height="28" aria-hidden="true">
@@ -116,7 +116,7 @@
                       ><span class="landing-nav-icon"
                         ><svg class="icon" width="28" height="28" aria-hidden="true">
                           <use href="/assets/landing/icons.svg#developers"></use></svg></span
-                      ><span><strong>API 文档</strong><small>给发布客户端对接</small></span></a
+                      ><span><strong>API 文档</strong><small>了解发布客户端如何接入 API</small></span></a
                     ><a class="landing-nav-link" href="#faq"
                       ><span class="landing-nav-icon"
                         ><svg class="icon" width="28" height="28" aria-hidden="true">
@@ -150,7 +150,7 @@
                       ><span class="landing-nav-icon"
                         ><svg class="icon" width="28" height="28" aria-hidden="true">
                           <use href="/assets/landing/icons.svg#gateways"></use></svg></span
-                      ><span><strong>公共网关</strong><small>在浏览器打开 .eth 站点</small></span></a
+                      ><span><strong>公共网关</strong><small>用浏览器打开 .eth 站点</small></span></a
                     ><a class="landing-nav-link" href="#verification"
                       ><span class="landing-nav-icon"
                         ><svg class="icon" width="28" height="28" aria-hidden="true">
@@ -250,7 +250,7 @@
                       ><span class="landing-nav-icon"
                         ><svg class="icon" width="28" height="28" aria-hidden="true">
                           <use href="/assets/landing/icons.svg#gateways"></use></svg></span
-                      ><span><strong>公共网关</strong><small>让原有网关网址读取固定版本</small></span></a
+                      ><span><strong>公共网关</strong><small>用原来的网关网址访问已固定的版本</small></span></a
                     >
                   </div>
                   <div class="landing-nav-group">
@@ -259,7 +259,7 @@
                       ><span class="landing-nav-icon"
                         ><svg class="icon" width="28" height="28" aria-hidden="true">
                           <use href="/assets/landing/icons.svg#cdn"></use></svg></span
-                      ><span><strong>历史快照</strong><small>打开某次已核验的发布</small></span></a
+                      ><span><strong>历史快照</strong><small>查看已核验的历史快照</small></span></a
                     ><a class="landing-nav-link" href="https://github.com/eachroot/kinpin/blob/main/API.md"
                       ><span class="landing-nav-icon"
                         ><svg class="icon" width="28" height="28" aria-hidden="true">
@@ -292,7 +292,7 @@
                       ><span class="landing-nav-icon"
                         ><svg class="icon" width="28" height="28" aria-hidden="true">
                           <use href="/assets/landing/icons.svg#developers"></use></svg></span
-                      ><span><strong>API 文档</strong><small>给发布客户端对接</small></span></a
+                      ><span><strong>API 文档</strong><small>了解发布客户端如何接入 API</small></span></a
                     ><a class="landing-nav-link" href="#faq"
                       ><span class="landing-nav-icon"
                         ><svg class="icon" width="28" height="28" aria-hidden="true">
@@ -319,7 +319,7 @@
                       ><span class="landing-nav-icon"
                         ><svg class="icon" width="28" height="28" aria-hidden="true">
                           <use href="/assets/landing/icons.svg#gateways"></use></svg></span
-                      ><span><strong>公共网关</strong><small>在浏览器打开 .eth 站点</small></span></a
+                      ><span><strong>公共网关</strong><small>用浏览器打开 .eth 站点</small></span></a
                     ><a class="landing-nav-link" href="#verification"
                       ><span class="landing-nav-icon"
                         ><svg class="icon" width="28" height="28" aria-hidden="true">
@@ -364,7 +364,7 @@
               </div>
               <h1 id="hero-title">IPFS 站点固定</h1>
               <p class="hero-copy">
-                整站固定在在线节点，图片与样式随站保存。<a
+                将整个站点固定到在线节点，图片和样式文件也会一并保存。<a
                   class="keep-together"
                   href="#verification"
                   >新版核验通过后再切换</a
@@ -533,7 +533,7 @@
                     </div>
                     <div class="demo-filters">
                       <details class="demo-picker link-menu" name="demo-filters" data-demo-picker="sort">
-                        <summary aria-label="排序站点">
+                        <summary aria-label="为站点排序">
                           <img
                             class="icon"
                             src="/assets/icons/sort.svg"
@@ -573,7 +573,7 @@
                     </div>
                     <div class="table-zone">
                       <div class="table-frame">
-                        <div class="table-scroll" tabindex="0" role="region" aria-label="可滚动的示例站点">
+                        <div class="table-scroll" tabindex="0" role="region" aria-label="示例站点列表，可滚动查看">
                           <table class="site-table">
                             <colgroup>
                               <col />
@@ -796,10 +796,10 @@
         >
           <div class="landing-section-intro">
             <h2 id="hosting-problems-title">
-              源节点离线后，<span class="keep-together">站点</span>如何保持可访问
+              源节点离线后，为什么还能访问<span class="keep-together">站点</span>？
             </h2>
             <p>
-              当发布端关机、名称解析中断或新版缺文件时，{{.Name}} 继续提供已核验<span
+              用于发布的电脑关机、站点名称暂时无法解析或新版文件不全时，{{.Name}} 仍会提供最近一次通过核验的<span
                 class="keep-together"
                 >站点快照</span
               >。
@@ -811,7 +811,7 @@
                 <img src="/assets/landing/avatar1.png" width="32" height="32" alt="" loading="lazy" />
                 <div class="landing-incident-copy">
                   <div class="landing-incident-top">
-                    <h3>发布电脑已经关机</h3>
+                    <h3>用来发布的电脑已关机</h3>
                     <span>发布端</span>
                   </div>
                   <span class="landing-incident-status">源节点离线</span>
@@ -824,7 +824,7 @@
                 <img src="/assets/landing/avatar2.svg" width="32" height="32" alt="" loading="lazy" />
                 <div class="landing-incident-copy">
                   <div class="landing-incident-top">
-                    <h3>发布名称暂时不可解析</h3>
+                    <h3>站点名称暂时无法解析</h3>
                     <span>解析</span>
                   </div>
                   <span class="landing-incident-status">IPNS 暂不可用</span>
@@ -860,9 +860,9 @@
           aria-labelledby="distributed-title"
         >
           <div>
-            <h2 id="distributed-title">核验通过再切换，原链接不中断</h2>
+            <h2 id="distributed-title">核验通过后再切换，原链接仍可用</h2>
             <p>
-              继续使用 KinPage 或其他工具发布。{{.Name}} 解析新 CID 并核验页面与资源，确认完整后再切换托管版本。
+              继续使用 KinPage 或其他工具发布。{{.Name}} 会解析站点名称，获取新的 CID，再核验页面和资源。确认文件完整后，才会切换到新版。
             </p>
             <p>
               支持在工作台复制任意历史快照链接；符合条件的单级
@@ -894,8 +894,8 @@
           aria-labelledby="toolchain-title"
         >
           <div class="landing-section-intro landing-feature-intro">
-            <h2 id="toolchain-title">你照常发布，{{.Name}} 接手固定与核验</h2>
-            <p>登记发布来源后，网页、图片与样式随整站同步保存。<a href="#workflow">查看接入步骤</a>。</p>
+            <h2 id="toolchain-title">你照常发布，{{.Name}} 负责固定和核验站点</h2>
+            <p>登记发布来源后，{{.Name}} 会同步整个站点，包括网页、图片和样式文件。<a href="#workflow">查看接入步骤</a>。</p>
           </div>
           <div class="landing-feature-grid">
             <article class="landing-feature-card">
@@ -924,7 +924,7 @@
               </div>
               <div>
                 <h3>跟踪发布来源</h3>
-                <p>登记 ENS 或原生 IPNS 名称，定期轮询新版本。</p>
+                <p>登记 ENS 或原生 IPNS 名称后，{{.Name}} 会定期检查站点是否有新版本。</p>
                 <span class="landing-feature-badge">ENS / IPNS</span>
               </div>
             </article>
@@ -939,7 +939,7 @@
               </div>
               <div>
                 <h3>核验后切换并保留快照</h3>
-                <p>核验数据块与首页读取无误后再切流量，历史版本保留独立地址。</p>
+                <p>数据块通过核验且首页能正常打开后，托管站点才会切换到新版。每个历史版本都有独立的网址。</p>
                 <div class="landing-feature-flow" aria-hidden="true">
                   <span>解析 CID</span><span aria-hidden="true">→</span><span>核验数据块</span><span aria-hidden="true">→</span><span>切换快照</span>
                 </div>
@@ -958,11 +958,11 @@
                 <span class="landing-feature-index">04</span>
               </div>
               <div>
-                <h3>站点令牌接入</h3>
+                <h3>使用站点令牌接入 API</h3>
                 <p>
-                  通过
+                  请参照
                   <a href="https://github.com/eachroot/kinpin/blob/main/API.md">接口文档</a>
-                  查询固定状态、读取快照或触发检查。
+                  调用 API，查询固定状态、读取快照或发起检查。
                 </p>
                 <span class="landing-feature-badge">发布客户端</span>
               </div>
@@ -1047,7 +1047,7 @@
               </summary>
               <p>
                 工作台显示本次发布已核验后，读者就能从 {{.Name}}
-                的在线节点读取文章和站内图片。外链图片仍由原网站提供。每次发布后，请让源节点在线到核验完成。
+                的在线节点读取文章和站内图片。外链图片仍由原网站提供。每次发布后，请让源节点保持在线，直到核验完成。
               </p>
             </details>
             <details>
@@ -1078,7 +1078,7 @@
                 />
               </summary>
               <p>
-                可以。只要发布工具能提供可解析的 ENS 或原生 IPNS 名称，并且固定时能取得完整站点，就可以使用 {{.Name}}。
+                可以。只要站点的 ENS 或原生 IPNS 名称能正常解析，且 {{.Name}} 在固定时能获取整站文件，就可以使用这项服务。
               </p>
             </details>
             <details>
@@ -1092,7 +1092,7 @@
                   aria-hidden="true"
                 />
               </summary>
-              <p>钱包用于链下签名登录。IPNS 私钥继续由发布者保管，{{.Name}} 读取公开的名称记录和站点内容。</p>
+              <p>使用钱包登录时，你只需在链下签名。IPNS 私钥仍由你保管，{{.Name}} 读取的是公开的名称记录和站点内容。</p>
             </details>
             <details>
               <summary>
@@ -1107,7 +1107,7 @@
               </summary>
               <p>
                 登记对应的单级 .eth 名称，等首次核验后在站点设置里启用公共网关。ENS
-                内容记录仍指向同一个发布源时，原来的网关网址可以读取固定版本。
+                内容记录仍指向同一个发布源时，读者就能通过原来的网关网址访问已固定的版本。
               </p>
             </details>
           </div>
@@ -1185,7 +1185,7 @@
           <button type="button" aria-label="关闭帮助面板">×</button>
         </header>
         <div class="landing-support-content" data-support-panel="guide">
-          <h2>需要帮助？<br />从接入开始</h2>
+          <h2>需要帮助？<br />先看接入指南</h2>
           <a class="landing-support-card landing-support-message" href="#workflow"
             ><span><strong>查看接入指南</strong><small>登录与站点登记</small></span
             ><span aria-hidden="true">›</span></a
@@ -1198,7 +1198,7 @@
           <div class="landing-support-card landing-support-status">
             <span aria-hidden="true">✓</span>
             <p>{{.Name}} 服务状态</p>
-            <a href="/healthz">查看健康检查</a>
+            <a href="/healthz">查看健康检查结果</a>
           </div>
         </div>
         <div class="landing-support-empty" data-support-panel="api" hidden>

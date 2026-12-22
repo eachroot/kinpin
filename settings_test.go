@@ -87,13 +87,13 @@ func TestConsoleLocaleAndKinTalkScripts(t *testing.T) {
 	base, _ := url.Parse("https://pin.example")
 	gateway, _ := url.Parse("http://127.0.0.1:8080")
 	handler := newHandler(config{baseURL: base, gatewayURL: gateway}, nil, nil, nil)
-	for _, pref := range []struct{ header, cookie, language, login string }{
-		{"en-US,en;q=0.9", "", "en-US", "Sign in with Google"},
-		{"zh-CN", "", "zh-CN", "使用 Google 登录"},
-		{"en-US", "zh", "zh-CN", "使用 Google 登录"},
-		{"zh", "en", "en-US", "Sign in with Google"},
+	for _, pref := range []struct{ header, cookie, language, login, emptyQueue, siteFilter string }{
+		{"en-US,en;q=0.9", "", "en-US", "Sign in with Google", "Queue clear", "Focus"},
+		{"zh-CN", "", "zh-CN", "使用 Google 登录", "暂无待审留言", "只看此站"},
+		{"en-US", "zh", "zh-CN", "使用 Google 登录", "暂无待审留言", "只看此站"},
+		{"zh", "en", "en-US", "Sign in with Google", "Queue clear", "Focus"},
 	} {
-		for _, path := range []string{"/activate", "/console", "/console/comments", "/settings", "/settings.js", "/comments-page.js", "/site.js"} {
+		for _, path := range []string{"/activate", "/console", "/console/comments", "/settings", "/settings.js", "/console.js", "/comments-page.js", "/site.js"} {
 			req := httptest.NewRequest("GET", base.String()+path, nil)
 			req.Header.Set("Accept-Language", pref.header)
 			if pref.cookie != "" {
@@ -107,6 +107,11 @@ func TestConsoleLocaleAndKinTalkScripts(t *testing.T) {
 			}
 			if !strings.HasSuffix(path, ".js") && (!strings.Contains(body, pref.login) || !strings.Contains(body, "locale-switch")) {
 				t.Fatalf("%s missing localized sign in", path)
+			}
+			if path == "/console" || path == "/console.js" {
+				if !strings.Contains(body, pref.emptyQueue) || !strings.Contains(body, pref.siteFilter) {
+					t.Errorf("%s missing localized overview labels for %s", path, pref.language)
+				}
 			}
 			if strings.Contains(body, "/comments.js") && !strings.Contains(body, "https://cdn.eachroot.com/kintalk/v1/comments.js") || strings.Contains(body, "data-comment-toggle") || strings.Contains(body, "data-slug=") {
 				t.Fatalf("%s emits retired code", path)

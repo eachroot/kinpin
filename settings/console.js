@@ -31,10 +31,10 @@ function isEnsSource(source) {
 
 function siteDetailText(site) {
   if (site.lastError) return site.lastError;
-  if (site.status === 'degraded') return '最近同步未通过，仍由旧版快照提供访问';
+  if (site.status === 'degraded') return '最近一次同步失败，访客仍可查看上一版快照';
   if (site.status === 'syncing') return '正在核验发布内容与数据块';
   if (site.status === 'error') return '首次固定未完成，请检查源节点状态';
-  if (site.status === 'pending') return '等待首个完整快照核验';
+  if (site.status === 'pending') return '等待核验首份完整快照';
   if (site.current?.cid) return `生效版本 ${site.current.cid.slice(0, 12)}…`;
   return '已就绪';
 }
@@ -271,7 +271,7 @@ function renderOpsCards(entries) {
       commentBadge.textContent = `${pendingComments} 条待审`;
       commentBadge.dataset.tone = 'warn';
     } else if (enabledCommentSites > 0) {
-      commentBadge.textContent = '队列清空';
+      commentBadge.textContent = '暂无待审留言';
       commentBadge.dataset.tone = 'ok';
     } else {
       commentBadge.textContent = '暂未开启';
@@ -374,7 +374,7 @@ function renderLinkedLists() {
     focusBtn.className = 'secondary compact overview-focus-btn';
     focusBtn.dataset.focusSite = site.slug;
     focusBtn.setAttribute('aria-pressed', String(focused));
-    focusBtn.textContent = focused ? '取消聚焦' : '聚焦';
+    focusBtn.textContent = focused ? '取消筛选' : '只看此站';
 
     const action = document.createElement('a');
     action.className = 'overview-alert-action';

@@ -70,10 +70,10 @@ export function setupAdminActivation({ api, message, onPolicyChange }) {
     updateBytePreview(defaultStorageInput, defaultStoragePreview, '不限制');
 
     const configured = Boolean(policy.storageEnforcementConfigured);
-    enforcementBadge.textContent = configured ? '已配置容量执行' : '未配置存储暂存节点';
+    enforcementBadge.textContent = configured ? '已启用存储限额检查' : '未配置存储暂存节点';
     enforcementBadge.dataset.state = configured ? 'ready' : 'degraded';
     enforcementHint.textContent = configured
-      ? '私有暂存节点与容量上限检查已就绪，同步时将按账号剩余额度校验。'
+      ? '私有暂存节点已配置。同步时会检查账号的剩余空间是否足够。'
       : '尚未配置 KINPIN_STORAGE_STAGE_RPC；若为账号设置存储上限，同步将返回「限额同步暂不可用」。';
     onPolicyChange?.(policy);
   }
@@ -187,13 +187,13 @@ export function setupAdminActivation({ api, message, onPolicyChange }) {
   overrideForm?.addEventListener('submit', async event => {
     event.preventDefault();
     if (!currentAccountId) return;
-    const siteParsed = parseNullableInt(siteLimitInput.value, { max: 10000, label: '个别站点限额' });
+    const siteParsed = parseNullableInt(siteLimitInput.value, { max: 10000, label: '此账号的站点数量上限' });
     if (!siteParsed.ok) {
       message(saveMessage, siteParsed.error, true);
       siteLimitInput.focus();
       return;
     }
-    const storageParsed = parseNullableInt(storageLimitInput.value, { label: '个别存储上限' });
+    const storageParsed = parseNullableInt(storageLimitInput.value, { label: '此账号的存储上限' });
     if (!storageParsed.ok) {
       message(saveMessage, storageParsed.error, true);
       storageLimitInput.focus();

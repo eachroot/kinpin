@@ -174,7 +174,7 @@
         <div class="field" id="activation-code-field" hidden>
           <label for="activation-code">开通码 <span class="required-mark" aria-hidden="true">*</span></label>
           <input id="activation-code" type="password" maxlength="100" spellcheck="false" aria-describedby="activation-code-help activation-code-error">
-          <p class="hint" id="activation-code-help">管理员签发的旧版开通码，有效期内可一码一站点。</p>
+          <p class="hint" id="activation-code-help">管理员签发的旧版开通码在有效期内仍可使用，每个码可开通一个站点。</p>
           <p class="field-error" id="activation-code-error" hidden></p>
         </div>
         <div class="field">
@@ -212,11 +212,11 @@
           </ul>
         </div>
         <div class="workflow-aside-section">
-          <h2 id="guide-title">接入手顺</h2>
+          <h2 id="guide-title">接入步骤</h2>
           <ol>
-            <li><strong>登记发布名称</strong><span>继续用原 ENS 或 IPNS 发布</span></li>
+            <li><strong>登记 ENS 或 IPNS 名称</strong><span>继续用原 ENS 或 IPNS 发布</span></li>
             <li><strong>等待整站核验</strong><span>核对本次发布的 CID</span></li>
-            <li><strong>使用托管链接</strong><span>在线节点持续提供访问</span></li>
+            <li><strong>使用托管链接</strong><span>托管节点会让站点保持在线</span></li>
           </ol>
           <a href="/#workflow">查看工作流程</a>
         </div>
@@ -231,7 +231,7 @@
               <div class="hero-card-head">
                 <div>
                   <p class="hero-kicker" id="metrics-title">站点健康度</p>
-                  <p class="hero-sub">ENS / IPNS 发布核验与可访问状态</p>
+                  <p class="hero-sub">ENS / IPNS 发布核验与站点访问情况</p>
                 </div>
                 <span class="hero-status-pill" id="overview-health-badge" data-tone="neutral">暂未登记</span>
               </div>
@@ -309,7 +309,7 @@
                   <span class="kpi-icon-chip" id="overview-comments-icon" data-tone="neutral" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z"/></svg>
                   </span>
-                  <span class="kpi-delta-pill" id="overview-comments-badge" data-tone="neutral">队列清空</span>
+                  <span class="kpi-delta-pill" id="overview-comments-badge" data-tone="neutral">暂无待审留言</span>
                 </div>
                 <p class="kpi-label">待审核评论</p>
                 <div class="kpi-number-row">
@@ -333,7 +333,7 @@
                   <a href="/console/sites" data-console-link>管理全部 →</a>
                 </div>
               </div>
-              <p class="hint overview-health-hint">点击「聚焦」可在下方流水仅查看该站点的历史核验版本。</p>
+              <p class="hint overview-health-hint">点击「只看此站」，下方就只显示这个站点已通过核验的版本。</p>
               <ul class="overview-health-list" id="overview-health-list"></ul>
               <div class="overview-empty" id="overview-health-empty" hidden>
                 <p id="overview-health-empty-text">当前筛选条件下暂无站点。</p>
@@ -381,7 +381,7 @@
           <section class="card activity-panel" aria-labelledby="recent-title">
             <div class="list-heading">
               <div class="heading-with-meta">
-                <h2 id="recent-title">最近核验流水</h2>
+                <h2 id="recent-title">最近的核验记录</h2>
                 <span class="filter-state-chip" id="overview-recent-filter">全部站点</span>
                 <button type="button" class="link-button compact-inline" id="overview-recent-clear" hidden>× 查看全部</button>
               </div>
@@ -490,7 +490,7 @@
 
             <section class="card" id="comments-page-embed" aria-labelledby="comments-page-embed-title" hidden>
               <h2 id="comments-page-embed-title">KinTalk 嵌入代码</h2>
-              <p class="hint">KinPage 0.3.0 可在站点设置启用 Nostr 评论并重新发布。其他静态网站请把下方脚本放在 HTTPS 文章正文后，每页一次。历史留言将保留在 KinPin。 <a href="https://kintalk.eachroot.org/zh/#guide" target="_blank" rel="noopener noreferrer">KinTalk 接入指南</a></p>
+              <p class="hint">KinPage 0.3.0 可在站点设置启用 Nostr 评论并重新发布。如果使用其他静态网站，请把下方脚本放在文章正文之后。每个 HTTPS 文章页只需添加一次。历史留言将保留在 KinPin。 <a href="https://kintalk.eachroot.org/zh/#guide" target="_blank" rel="noopener noreferrer">KinTalk 接入指南</a></p>
               <textarea id="comments-page-embed-code" readonly rows="4"></textarea>
               <div class="actions">
                 <button type="button" class="secondary compact" id="comments-page-embed-copy">复制代码</button>
@@ -536,7 +536,7 @@
               <div class="quota-stat-tile">
                 <span class="quota-stat-label">剩余容量</span>
                 <strong class="quota-stat-value" id="account-storage-remaining">—</strong>
-                <span class="hint" id="account-storage-remaining-note">按唯一块去重计量</span>
+                <span class="hint" id="account-storage-remaining-note">相同的数据块只计一次</span>
               </div>
             </div>
             <div class="storage-meter" id="account-storage-meter" hidden>
@@ -629,7 +629,7 @@
                 <div class="list-heading">
                   <div>
                     <h2 id="admin-policy-title">全站开通与默认额度</h2>
-                    <p class="hint">控制自助开通开关、旧版开通码签发与默认站点/存储上限。</p>
+                    <p class="hint">设置是否允许自助开通和签发旧版开通码，并为每个账号设定默认的站点数量和存储上限。</p>
                   </div>
                   <span class="status" id="admin-storage-enforcement-badge">检查中…</span>
                 </div>
@@ -711,13 +711,13 @@
                   <form id="admin-account-override-form" class="admin-policy-form" autocomplete="off">
                     <div class="admin-policy-fields">
                       <div class="field">
-                        <label for="override-site-limit">个别站点限额</label>
+                        <label for="override-site-limit">此账号的站点数量上限</label>
                         <input id="override-site-limit" type="text" inputmode="numeric" spellcheck="false" placeholder="留空或填 null 继承默认值">
                         <p class="hint">填 null 或留空时继承全站默认站点名额。</p>
                       </div>
                       <div class="field">
                         <div class="label-row">
-                          <label for="override-storage-limit">个别存储上限（字节）</label>
+                          <label for="override-storage-limit">此账号的存储上限（字节）</label>
                           <span class="hint" id="override-storage-preview">继承默认值</span>
                         </div>
                         <input id="override-storage-limit" type="text" inputmode="numeric" spellcheck="false" placeholder="留空或填 null 继承默认值">
@@ -825,7 +825,7 @@
                     <span class="dirty-badge" id="social-dirty-badge" hidden>有未保存修改</span>
                   </div>
                 </div>
-                <p class="hint">配置 Google 与 GitHub OAuth 凭据，留空密钥则保留已存密钥。</p>
+                <p class="hint">设置 Google 和 GitHub 的 OAuth 凭据。密钥栏留空即可沿用原密钥。</p>
                 <form id="social-settings-form" autocomplete="off">
                   <fieldset class="social-fields" disabled>
                     <legend class="sr-only">社交登录 OAuth 配置</legend>
@@ -985,7 +985,7 @@
           </div>
           <div data-kinpin-hosted-row hidden><dt>托管网址</dt><dd><a data-kinpin-hosted target="_blank" rel="noopener noreferrer"></a></dd></div>
           <div><dt>上次检查</dt><dd><time data-last-checked></time><span data-check-pending></span></dd></div>
-          <div class="path-row"><dt>正在提供的已核验版本</dt><dd><code data-current-path></code></dd></div>
+          <div class="path-row"><dt>当前对外提供的版本（已核验）</dt><dd><code data-current-path></code></dd></div>
           <div class="path-row" data-observed-row hidden><dt>最近发现的版本</dt><dd><code data-observed></code></dd></div>
         </dl>
       </section>
@@ -1029,7 +1029,7 @@
                 <label>发布来源 <span class="required-mark" aria-hidden="true">*</span></label>
                 <input type="text" required maxlength="260" spellcheck="false" autocapitalize="none" data-edit-source>
                 <p class="field-error" data-source-error hidden></p>
-                <p class="field-consequence" data-source-warning hidden>更改发布来源会立即触发重新抓取核验。</p>
+                <p class="field-consequence" data-source-warning hidden>更改发布来源后，系统会立即重新抓取并核验站点内容。</p>
               </div>
               <div class="form-action-bar">
                 <button type="button" class="secondary" data-info-reset hidden>还原</button>
@@ -1046,7 +1046,7 @@
               <label class="switch-row">
                 <span class="switch-copy">
                   <strong>通过公共网关提供已核验版本</strong>
-                  <small class="hint">开启后，原公共网关网址可直接读取当前已核验快照。</small>
+                  <small class="hint">开启后，通过原来的公共网关网址就能查看当前已核验的快照。</small>
                 </span>
                 <input type="checkbox" role="switch" class="toggle-switch" data-enabled>
               </label>
@@ -1096,7 +1096,7 @@
             </div>
             <div data-comment-embed>
               <p class="message" data-comment-state role="status"></p>
-              <p class="hint">KinPage 0.3.0 可在站点设置启用 Nostr 评论并重新发布。其他静态网站请把下方脚本放在 HTTPS 文章正文后，每页一次。历史留言将保留在 KinPin。 <a href="https://kintalk.eachroot.org/zh/#guide" target="_blank" rel="noopener noreferrer">KinTalk 接入指南</a></p>
+              <p class="hint">KinPage 0.3.0 可在站点设置启用 Nostr 评论并重新发布。如果使用其他静态网站，请把下方脚本放在文章正文之后。每个 HTTPS 文章页只需添加一次。历史留言将保留在 KinPin。 <a href="https://kintalk.eachroot.org/zh/#guide" target="_blank" rel="noopener noreferrer">KinTalk 接入指南</a></p>
               <label>KinTalk 嵌入代码<textarea readonly rows="3" data-comment-code></textarea></label>
               <button type="button" class="secondary" data-comment-copy>复制代码</button>
             </div>
@@ -1151,7 +1151,7 @@
               </form>
               <div class="actions" data-telegram-delivery hidden>
                 <p class="hint" data-telegram-failed></p>
-                <button type="button" class="secondary" data-telegram-retry>重试失败通知</button>
+                <button type="button" class="secondary" data-telegram-retry>重新发送未送达的通知</button>
               </div>
             </div>
             <p class="message" data-telegram-feedback role="status"></p>

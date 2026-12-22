@@ -49,7 +49,7 @@ function readiness(site) {
   if (isStorageErrorCode(site.lastErrorCode)) {
     const reason = storageErrorMessages[site.lastErrorCode];
     return site.current
-      ? ['同步受限 · 上一可用版本可访问', `${reason}，已保留上一可用版本的访问入口。`]
+      ? ['同步受限，上一版仍可访问', `${reason}，仍可查看上一版快照。`]
       : ['同步受限', `${reason}，请处理容量限制或联系管理员后重试。`];
   }
   if (site.status === 'degraded') {
@@ -59,7 +59,7 @@ function readiness(site) {
     return ['正在检查发布来源', site.current ? '检查期间继续提供当前版本。' : '首次核验完成前请保持源节点在线。'];
   }
   if (site.current) {
-    return ['已核验并可访问', '下方版本核对无误后，发布节点可离线。'];
+    return ['已核验并可访问', '请先核对下方的版本。确认无误后，就可以关闭发布节点。'];
   }
   if (site.status === 'error') {
     return ['首次固定未完成', '请查看同步详情并保持源节点在线后重试。'];
@@ -321,7 +321,7 @@ export function renderSite(site, {
       if (showStorageAlert) {
         part('storage-alert-title').textContent = storageErrorMessages[entry.lastErrorCode];
         part('storage-alert-desc').textContent = entry.current
-          ? '新版本暂未生效，当前仍可访问上一可用版本。'
+          ? '新版尚未生效，仍可访问上一个通过核验的版本。'
           : '首次核验因容量或传输限制未完成，请处理后重试同步。';
         const fallbackLink = part('storage-fallback-link');
         fallbackLink.hidden = !entry.current;

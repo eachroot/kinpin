@@ -196,7 +196,7 @@ async function api(path, {
     const messages = {
       401: cookies ? '登录已到期，请重新登录。' : (failure?.error || '认证失败，请重试。'),
       403: '当前账号没有操作权限。',
-      404: '当前登录无法管理这个站点。',
+      404: '当前账号无权管理此站点。',
       409: '这个 ENS 名称已经在另一个托管站点开启了公共网关。',
     };
     const error = new Error(failure?.code ? (failure.error || messages[response.status]) : (messages[response.status] ?? failure?.error ?? '服务暂时无法处理请求，请稍后重试。'));
@@ -487,7 +487,7 @@ async function copySecret(field, feedback, button) {
   } catch {
     field.focus();
     field.select();
-    message(feedback, '已选中，可用系统的复制命令保存。');
+    message(feedback, '内容已选中，请手动复制。');
   }
 }
 
@@ -1053,7 +1053,7 @@ claimSite.addEventListener('submit', async event => {
   } catch (error) {
     const errors = {
       invalid_site_token: '站点令牌无效，请使用登记该站点时取得的令牌。',
-      social_already_bound: '这个站点已授权给另一位使用同种登录方式的账号。',
+      social_already_bound: '该站点已授权给使用相同登录方式的另一个账号。',
     };
     message(claimMessage, errors[error.code] ?? error.message, true);
   } finally {
@@ -1124,7 +1124,7 @@ async function signOutSession() {
     try {
       await api('/api/v1/auth/logout', { method: 'POST', authorization: '', cookies: true });
     } catch (error) {
-      if (socialProvider || adminRef) message(sessionMessage, '退出尚未完成，请重试。', true);
+      if (socialProvider || adminRef) message(sessionMessage, '未能退出登录，请重试。', true);
       return;
     } finally {
       signOut.disabled = false;

@@ -6,14 +6,14 @@ const providerNames = { wallet: '钱包', ...socialNames };
 const accountErrors = {
   account_changed: '登录状态已变更，请重新发起关联。',
   account_merge_required: '请确认合并两个账号的站点权限后再试。',
-  account_provider_conflict: '这两个账号已有同一种登录方式，请先检查各自的关联。',
+  account_provider_conflict: '两个账号已绑定同一种登录方式。请先核对各自的绑定信息。',
   account_link_failed: '暂时无法保存登录方式，请重试。',
   last_login_method: '请保留至少一种登录方式。',
 };
 
 export function accountResult(code) {
   const results = {
-    account_linked: '已关联登录方式。两种方式都可以进入此账号。',
+    account_linked: '关联成功。现在用这两种方式都能登录这个账号。',
     cancelled: '已取消社交账号授权。',
     expired: '这次登录请求已失效，请再试一次。',
     busy: '登录请求较多，请稍后重试。',
@@ -81,7 +81,7 @@ export function setupAccountMethods({ api, message, copySecret, sessionIdentity,
     storageReservedEl.title = formatExactBytes(metrics.reserved);
     storageRemainingEl.textContent = metrics.remainingText;
     storageRemainingEl.title = metrics.remaining !== null ? formatExactBytes(metrics.remaining) : '';
-    storageRemainingNoteEl.textContent = metrics.pending ? '部分快照用量核算中' : '按唯一块去重计量';
+    storageRemainingNoteEl.textContent = metrics.pending ? '部分快照用量核算中' : '相同的数据块只计一次';
 
     if (metrics.hasLimit && metrics.limit > 0) {
       storageMeterEl.hidden = false;
@@ -176,7 +176,7 @@ export function setupAccountMethods({ api, message, copySecret, sessionIdentity,
     const isCurrent = account.currentProvider === provider;
     const prompt = isCurrent
       ? '解除当前登录方式后，需要用另一种方式重新登录。继续吗？'
-      : '解除关联后，这种登录方式将失去当前账号的站点权限。继续吗？';
+      : '解除关联后，就不能再用这种方式管理当前账号的站点了。确定解除关联吗？';
     if (!window.confirm(prompt)) return;
     return update(async () => {
       await api('/api/v1/account/identities/' + provider, { method: 'DELETE' });
@@ -191,7 +191,7 @@ export function setupAccountMethods({ api, message, copySecret, sessionIdentity,
 
   for (const button of controls) {
     button.addEventListener('click', () => {
-      if (!window.confirm('如果另一种登录方式已关联本站账号，关联后双方的登录方式都能管理两个账号原有的站点。继续吗？')) return;
+      if (!window.confirm('如果这种登录方式已绑定另一个账号，关联后用任一方式登录，都能管理两个账号原有的站点。确定关联吗？')) return;
       const provider = button.dataset.linkIdentity;
       update(async () => {
         if (provider === 'wallet') {
